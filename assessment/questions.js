@@ -224,23 +224,23 @@ var TESTS = {
  ],
  "posttest": [
   {
-   "q": "PyTorch receives a batch of 32 colour images of 224 × 224 from a torchvision DataLoader. What is the batch shape?",
+   "q": "You open an 800 × 600 colour photo (width × height) with PIL and convert it with `np.array(img)`. What does `.shape` print?",
    "options": [
-    "(32, 224, 224, 3)",
-    "(3, 32, 224, 224)",
-    "(32, 3, 224, 224)",
-    "(224, 224, 3, 32)"
+    "(800, 600, 3)",
+    "(3, 600, 800)",
+    "(600, 800, 3)",
+    "(600, 800)"
    ],
    "topic": "Image shape",
    "day": 1
   },
   {
-   "q": "What is the safe way to brighten a uint8 image by 100?",
+   "q": "A uint8 pixel holds 250. You add 10 without converting the type first. What value is stored?",
    "options": [
-    "Convert to a larger type, add, then clip to 0–255",
-    "Add 100 directly, then convert the result to float",
-    "Add 100 directly; uint8 stops at 255 by itself",
-    "Divide by 255 first, then add 100 to every pixel"
+    "4",
+    "255",
+    "260",
+    "10"
    ],
    "topic": "uint8 overflow",
    "day": 1
@@ -268,34 +268,34 @@ var TESTS = {
    "day": 1
   },
   {
-   "q": "Input W = 64, kernel K = 3, padding P = 0, stride S = 1. What is the output width?",
+   "q": "A conv layer has input W = 64, kernel K = 5, padding P = 2, stride S = 2. What is the output width?",
    "options": [
+    "31",
+    "32",
     "64",
-    "62",
-    "61",
-    "32"
+    "30"
    ],
    "topic": "Output size formula",
    "day": 1
   },
   {
-   "q": "Your CNN reaches 99% training accuracy but 70% validation accuracy. Which fix should you try first?",
+   "q": "Training accuracy keeps climbing to 99% while validation accuracy stays stuck at 70%. What is happening?",
    "options": [
-    "Train for many more epochs as is",
-    "Remove the validation set entirely",
-    "Add data augmentation and dropout",
-    "Raise the learning rate to 1.0"
+    "The model is underfitting the training data",
+    "The learning rate is far too small to learn",
+    "The model is overfitting the training data",
+    "The validation images are larger than training"
    ],
    "topic": "Overfitting",
    "day": 1
   },
   {
-   "q": "What does transfer learning reuse from a network trained on ImageNet?",
+   "q": "You have 500 labelled photos of cars, similar to ImageNet photos, and a pretrained ResNet. What is the best first strategy?",
    "options": [
-    "Its learned features such as edges and textures",
-    "Its 1,000 ImageNet labels, reused for your classes",
-    "Its training images, copied into your dataset",
-    "Its learning rate and nothing else at all"
+    "Freeze the pretrained layers and train a new head",
+    "Train the same ResNet again from random weights",
+    "Fine-tune every layer with a very large learning rate",
+    "Flatten the pixels and train an MLP on them instead"
    ],
    "topic": "Transfer learning",
    "day": 1
@@ -334,12 +334,12 @@ var TESTS = {
    "day": 2
   },
   {
-   "q": "Which metric summarises a detector across all thresholds and classes?",
+   "q": "Detection results are counted as TP, FP, FN and TN. Which count does not exist in detection, so accuracy cannot be used?",
    "options": [
-    "Mean average precision (mAP)",
-    "Top-1 classification accuracy",
-    "Overall pixel accuracy score",
-    "Average training loss value"
+    "True negatives",
+    "True positives",
+    "False positives",
+    "False negatives"
    ],
    "topic": "No accuracy in detection",
    "day": 2
@@ -378,23 +378,23 @@ var TESTS = {
    "day": 2
   },
   {
-   "q": "What does \"out-of-distribution\" mean for an input image?",
+   "q": "A classifier trained only on 10 fruit types is shown a shoe and answers \"banana, 95%\". What is the main reason?",
    "options": [
-    "It is unlike anything in the training data",
-    "It was taken outside in bright daylight",
-    "It has many more pixels than the model expects",
-    "It belongs to the largest training class"
+    "Softmax must share 100% among the known classes",
+    "Shoes and bananas have almost the same colours",
+    "The model quietly learned an extra \"shoe\" class",
+    "A 95% score proves that the answer is correct"
    ],
    "topic": "Closed-set overconfidence",
    "day": 3
   },
   {
-   "q": "Why does a ViT add position embeddings to its patch embeddings?",
+   "q": "CLIP's ViT-B/32 cuts a 224 × 224 image into 32 × 32 patches and adds a [CLS] token. How many tokens go in?",
    "options": [
-    "They make every patch exactly the same size",
-    "Attention alone has no sense of patch order",
-    "They replace the [CLS] token in the output",
-    "They convert the colour image to grayscale"
+    "49",
+    "50",
+    "224",
+    "64"
    ],
    "topic": "ViT tokens",
    "day": 3

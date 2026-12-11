@@ -177,21 +177,21 @@ Key: `ACBDBADCCABDADBCDBCA`
 
 Key: `CADBBCADDBACCDABDACB`
 
-**1. [Day 1 · Image shape]** PyTorch receives a batch of 32 colour images of 224 × 224 from a torchvision DataLoader. What is the batch shape?
+**1. [Day 1 · Image shape]** You open an 800 × 600 colour photo (width × height) with PIL and convert it with `np.array(img)`. What does `.shape` print?
 
-- A. (32, 224, 224, 3)
-- B. (3, 32, 224, 224)
-- C. (32, 3, 224, 224) ✔
-- D. (224, 224, 3, 32)
-- *Answer C — PyTorch uses (N, C, H, W): channels first; ToTensor moves channels to the front.*
+- A. (800, 600, 3)
+- B. (3, 600, 800)
+- C. (600, 800, 3) ✔
+- D. (600, 800)
+- *Answer C — NumPy arrays are (rows, columns, channels) = (H, W, C): 600 rows, 800 columns, 3 channels.*
 
-**2. [Day 1 · uint8 overflow]** What is the safe way to brighten a uint8 image by 100?
+**2. [Day 1 · uint8 overflow]** A uint8 pixel holds 250. You add 10 without converting the type first. What value is stored?
 
-- A. Convert to a larger type, add, then clip to 0–255 ✔
-- B. Add 100 directly, then convert the result to float
-- C. Add 100 directly; uint8 stops at 255 by itself
-- D. Divide by 255 first, then add 100 to every pixel
-- *Answer A — uint8 wraps at 256; convert to int16/float first, add, clip to 0–255, convert back.*
+- A. 4 ✔
+- B. 255
+- C. 260
+- D. 10
+- *Answer A — uint8 wraps around at 256: 260 − 256 = 4, so the bright pixel turns almost black.*
 
 **3. [Day 1 · BGR vs RGB]** Which call fixes colours for an image read with `cv2.imread` before showing it in Matplotlib?
 
@@ -209,29 +209,29 @@ Key: `CADBBCADDBACCDABDACB`
 - D. Everywhere equally, since it is flat
 - *Answer B — Flat regions give zero and the edge gives 27: the kernel is a vertical-edge detector.*
 
-**5. [Day 1 · Output size formula]** Input W = 64, kernel K = 3, padding P = 0, stride S = 1. What is the output width?
+**5. [Day 1 · Output size formula]** A conv layer has input W = 64, kernel K = 5, padding P = 2, stride S = 2. What is the output width?
 
-- A. 64
-- B. 62 ✔
-- C. 61
-- D. 32
-- *Answer B — (64 − 3 + 0) / 1 + 1 = 62: without padding a 3 × 3 kernel eats one pixel on each side.*
+- A. 31
+- B. 32 ✔
+- C. 64
+- D. 30
+- *Answer B — ⌊(64 − 5 + 2·2) / 2⌋ + 1 = ⌊63 / 2⌋ + 1 = 31 + 1 = 32.*
 
-**6. [Day 1 · Overfitting]** Your CNN reaches 99% training accuracy but 70% validation accuracy. Which fix should you try first?
+**6. [Day 1 · Overfitting]** Training accuracy keeps climbing to 99% while validation accuracy stays stuck at 70%. What is happening?
 
-- A. Train for many more epochs as is
-- B. Remove the validation set entirely
-- C. Add data augmentation and dropout ✔
-- D. Raise the learning rate to 1.0
-- *Answer C — The model memorises; augmentation (and more data) plus dropout fight overfitting.*
+- A. The model is underfitting the training data
+- B. The learning rate is far too small to learn
+- C. The model is overfitting the training data ✔
+- D. The validation images are larger than training
+- *Answer C — A big gap between training and validation means the model memorises the training set.*
 
-**7. [Day 1 · Transfer learning]** What does transfer learning reuse from a network trained on ImageNet?
+**7. [Day 1 · Transfer learning]** You have 500 labelled photos of cars, similar to ImageNet photos, and a pretrained ResNet. What is the best first strategy?
 
-- A. Its learned features such as edges and textures ✔
-- B. Its 1,000 ImageNet labels, reused for your classes
-- C. Its training images, copied into your dataset
-- D. Its learning rate and nothing else at all
-- *Answer A — Early layers learned edges and textures useful for almost any image; you replace the head.*
+- A. Freeze the pretrained layers and train a new head ✔
+- B. Train the same ResNet again from random weights
+- C. Fine-tune every layer with a very large learning rate
+- D. Flatten the pixels and train an MLP on them instead
+- *Answer A — Little data that looks like ImageNet: keep the pretrained features frozen and train only a new head.*
 
 **8. [Day 2 · IoU]** Box A = (0, 0, 4, 4) and box B = (1, 0, 5, 4) in xyxy. What is their IoU?
 
@@ -257,13 +257,13 @@ Key: `CADBBCADDBACCDABDACB`
 - D. It does not matter for this business
 - *Answer B — Missing one is a disaster, so prioritise recall: accept more false alarms with a low threshold.*
 
-**11. [Day 2 · No accuracy in detection]** Which metric summarises a detector across all thresholds and classes?
+**11. [Day 2 · No accuracy in detection]** Detection results are counted as TP, FP, FN and TN. Which count does not exist in detection, so accuracy cannot be used?
 
-- A. Mean average precision (mAP) ✔
-- B. Top-1 classification accuracy
-- C. Overall pixel accuracy score
-- D. Average training loss value
-- *Answer A — mAP is the mean over classes of the area under the precision–recall curve.*
+- A. True negatives ✔
+- B. True positives
+- C. False positives
+- D. False negatives
+- *Answer A — Every empty spot in the image would be a "true negative", so there are endlessly many; accuracy needs that count.*
 
 **12. [Day 2 · Semantic vs instance]** A model colours every road pixel grey and every sky pixel blue, with no object IDs. Which task is this?
 
@@ -289,21 +289,21 @@ Key: `CADBBCADDBACCDABDACB`
 - D. An ID switch ✔
 - *Answer D — An ID switch: two tracks swap identities when objects cross or overlap.*
 
-**15. [Day 3 · Closed-set overconfidence]** What does "out-of-distribution" mean for an input image?
+**15. [Day 3 · Closed-set overconfidence]** A classifier trained only on 10 fruit types is shown a shoe and answers "banana, 95%". What is the main reason?
 
-- A. It is unlike anything in the training data ✔
-- B. It was taken outside in bright daylight
-- C. It has many more pixels than the model expects
-- D. It belongs to the largest training class
-- *Answer A — OOD inputs differ from the training data (new object, camera, season); models fail on them silently.*
+- A. Softmax must share 100% among the known classes ✔
+- B. Shoes and bananas have almost the same colours
+- C. The model quietly learned an extra "shoe" class
+- D. A 95% score proves that the answer is correct
+- *Answer A — The model has no "none of these" option: softmax always splits 100% between the classes it knows.*
 
-**16. [Day 3 · ViT tokens]** Why does a ViT add position embeddings to its patch embeddings?
+**16. [Day 3 · ViT tokens]** CLIP's ViT-B/32 cuts a 224 × 224 image into 32 × 32 patches and adds a [CLS] token. How many tokens go in?
 
-- A. They make every patch exactly the same size
-- B. Attention alone has no sense of patch order ✔
-- C. They replace the [CLS] token in the output
-- D. They convert the colour image to grayscale
-- *Answer B — Attention treats its input as a set; without positions it could not tell top from bottom.*
+- A. 49
+- B. 50 ✔
+- C. 224
+- D. 64
+- *Answer B — 224 / 32 = 7 patches per side, 7 × 7 = 49 patches, plus one [CLS] token = 50.*
 
 **17. [Day 3 · Contrastive learning]** What is the real goal of a self-supervised pretext task such as predicting rotations?
 
@@ -585,22 +585,22 @@ Key: `BDACABDCBADBCADCBACDBABDCABDAC`
 
 | # | Concept | Pre-test | Post-test |
 |---|---|---|---|
-| 1 | Image shape | You load a 640 × 480 colour photo with OpenCV into a NumPy a… | PyTorch receives a batch of 32 colour images of 224 × 224 fr… |
-| 2 | uint8 overflow | A uint8 pixel holds 200. You add 100 without converting the … | What is the safe way to brighten a uint8 image by 100?… |
+| 1 | Image shape | You load a 640 × 480 colour photo with OpenCV into a NumPy a… | You open an 800 × 600 colour photo (width × height) with PIL… |
+| 2 | uint8 overflow | A uint8 pixel holds 200. You add 100 without converting the … | A uint8 pixel holds 250. You add 10 without converting the t… |
 | 3 | BGR vs RGB | You show an image loaded with `cv2.imread` using Matplotlib … | Which call fixes colours for an image read with `cv2.imread`… |
 | 4 | Kernel as pattern detector | A kernel slides over an image. Where does it give its larges… | The kernel −1 0 1 slides across a row 0 0 0 9 9. At which po… |
-| 5 | Output size formula | A conv layer has input W = 32, kernel K = 3, padding P = 1, … | Input W = 64, kernel K = 3, padding P = 0, stride S = 1. Wha… |
-| 6 | Overfitting | Training loss keeps falling while validation loss starts ris… | Your CNN reaches 99% training accuracy but 70% validation ac… |
-| 7 | Transfer learning | You have 300 labelled photos that look like ImageNet photos.… | What does transfer learning reuse from a network trained on … |
+| 5 | Output size formula | A conv layer has input W = 32, kernel K = 3, padding P = 1, … | A conv layer has input W = 64, kernel K = 5, padding P = 2, … |
+| 6 | Overfitting | Training loss keeps falling while validation loss starts ris… | Training accuracy keeps climbing to 99% while validation acc… |
+| 7 | Transfer learning | You have 300 labelled photos that look like ImageNet photos.… | You have 500 labelled photos of cars, similar to ImageNet ph… |
 | 8 | IoU | Box A = (0, 0, 4, 4) and box B = (2, 2, 6, 6) in xyxy. What … | Box A = (0, 0, 4, 4) and box B = (1, 0, 5, 4) in xyxy. What … |
 | 9 | Confidence vs NMS threshold | A detector draws three overlapping boxes on the same car. Wh… | A detector shows many weak, low-score boxes on empty backgro… |
 | 10 | Threshold trade-off | You raise a detector's confidence threshold from 0.3 to 0.7.… | For airport weapon screening, a missed weapon is a disaster.… |
-| 11 | No accuracy in detection | Why is accuracy not used to evaluate an object detector?… | Which metric summarises a detector across all thresholds and… |
+| 11 | No accuracy in detection | Why is accuracy not used to evaluate an object detector?… | Detection results are counted as TP, FP, FN and TN. Which co… |
 | 12 | Semantic vs instance | You must count three people who are touching each other in a… | A model colours every road pixel grey and every sky pixel bl… |
 | 13 | U-Net skips | What do the skip connections in a U-Net carry to the decoder… | Why are the boundaries of a plain encoder–decoder (no skips)… |
 | 14 | Counting needs tracking | Why does counting cars crossing a line need a tracker, not o… | Two people cross paths in a video and their track numbers sw… |
-| 15 | Closed-set overconfidence | A cat-vs-dog classifier is shown a car and answers "dog, 97%… | What does "out-of-distribution" mean for an input image?… |
-| 16 | ViT tokens | A ViT cuts a 224 × 224 image into 16 × 16 patches and adds a… | Why does a ViT add position embeddings to its patch embeddin… |
+| 15 | Closed-set overconfidence | A cat-vs-dog classifier is shown a car and answers "dog, 97%… | A classifier trained only on 10 fruit types is shown a shoe … |
+| 16 | ViT tokens | A ViT cuts a 224 × 224 image into 16 × 16 patches and adds a… | CLIP's ViT-B/32 cuts a 224 × 224 image into 32 × 32 patches … |
 | 17 | Contrastive learning | In contrastive self-supervised learning, what is a positive … | What is the real goal of a self-supervised pretext task such… |
 | 18 | Zero-shot with CLIP | How does CLIP classify a photo into classes it was never tra… | Why does "a photo of a cat" usually work better than the bar… |
 | 19 | CLIP failures | An apple with a paper label reading "iPod" is classified by … | CLIP scores "three apples" and "five apples" almost the same… |
