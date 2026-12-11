@@ -25,11 +25,17 @@ If Lab 2B training takes longer than 6 minutes, lower `EPOCHS` in the training c
 ## 2 · In the room, Sunday 9:00
 
 - [ ] Projector laptop: open the Day 1 deck, press **F** for fullscreen and **P** for your notes.
-- [ ] Put the site link in the class group: https://mibnrashid.github.io/SDAIA_ComputerVision/
+- [ ] Put ONE site link in the class group (progress is saved per site, so everyone should use the same one): https://sdaia-computervision.vercel.app/ or https://mibnrashid.github.io/SDAIA_ComputerVision/
 - [ ] Introductions round (slide 1.03): you go first, then about 30 seconds each.
 - [ ] Students see 9:00 everywhere; the real block plan is in `content/01-plan.md`.
 
 ## 3 · Collecting results
 
-- Tests: students press **Copy results** (name | test | score | answer string) and paste it where you ask, such as a form or the class group.
-- Project teams: students export the **Team & idea** form on the project page and paste it in the class group (Day 1 night).
+- Everything is sent to Supabase automatically: pre-test, post-test, exam, the project **Team & idea** form
+  (students press **Send to Musa**) and every activity score. Students see "✓ Sent to your instructor".
+- Open `results/` on the site (not linked anywhere) and enter the instructor password: pre vs post per student,
+  the exam re-graded from the real keys, teams with their dataset and repo links, activity scores per team, CSV download.
+- Ask students to type the **same full name** on every test; names are matched ignoring case and extra spaces.
+- If the Wi-Fi drops, results wait on the student's laptop and are sent when the internet is back.
+- **Copy results** still exists as a backup.
+- Next run: change `COHORT` in `assets/store.js`; if Supabase paused the project, press *Restore* in the dashboard.

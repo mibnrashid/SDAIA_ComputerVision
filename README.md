@@ -2,7 +2,7 @@
 
 A three-day course designed and taught by **Musa Ibn Rashid**, delivered at SDAIA Academy, 13–15 December 2026.
 The slides, labs, activities, assessments and project brief in this repository are his work.
-Live site: https://mibnrashid.github.io/SDAIA_ComputerVision/
+Live site: https://mibnrashid.github.io/SDAIA_ComputerVision/ (GitHub Pages) and https://sdaia-computervision.vercel.app/ (Vercel, redeploys on every push to main)
 
 Plain HTML, CSS and vanilla JavaScript — no build step to serve it, no CDN, no web fonts, no network assets.
 Every page works from disk and from GitHub Pages.
