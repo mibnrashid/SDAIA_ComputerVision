@@ -105,7 +105,7 @@ print(f"{sum(p.numel() for p in model.parameters()) / 1e6:.1f} M parameters")'''
 
     md('''### 6.2 · Start training now (≈ 5 minutes on a T4)
 Run this cell, then go back to the slides: Act 8 (tracking) is taught while your GPU trains.'''),
-    code('''EPOCHS = 8
+    code('''EPOCHS = 5
 args = TrainingArguments(
     output_dir="rtdetr-cppe5",
     num_train_epochs=EPOCHS,
@@ -129,7 +129,7 @@ trainer = Trainer(model=model, args=args, train_dataset=train_t, eval_dataset=va
 t0 = time.time()
 trainer.train()
 print(f"training took {(time.time() - t0) / 60:.1f} min")''',
-         'Fine-tunes RT-DETRv2 on 900 images for 8 epochs', 'A progress bar to ~900 steps, loss falling from ~20+ to ~8–10, eval_loss each epoch, "training took ~4–6 min"',
+         'Fine-tunes RT-DETRv2 on 900 images for 5 epochs', 'A progress bar to ~570 steps, loss falling from ~13 to ~9, eval_loss each epoch, "training took ~5 min" (measured on a Colab T4, Dec 2026: about 1 min per epoch)',
          'CUDA out of memory → lower per_device_train_batch_size to 4; too slow → use the escape cell below', run=True),
     code('''# Escape hatch: use an RT-DETR that someone already fine-tuned on CPPE-5
 # Use this if training failed or did not finish. It is RT-DETR (v1, ResNet-50) trained for 3,000 steps.
@@ -187,7 +187,7 @@ print(f"val mAP@0.5:0.95 = {res['map']:.3f} | mAP@0.5 = {res['map_50']:.3f}")
 for name, ap in zip(CATEGORIES, res["map_per_class"].tolist()):
     print(f"   {name:<12} AP {ap:.3f}")''',
          'TODO 2: post-processing with target_sizes; then COCO mAP on the validation set',
-         'val mAP@0.5:0.95 around 0.15–0.30 and mAP@0.5 around 0.30–0.55 after 8 epochs; Coverall and Mask highest, Goggles lowest',
+         'val mAP@0.5:0.95 around 0.30–0.37 and mAP@0.5 around 0.60–0.66 after 5 epochs (8 epochs gave 0.37 / 0.66 on a T4); Coverall highest, Gloves and Goggles lowest',
          'Without target_sizes the boxes stay normalised (0–1) and mAP is ~0', run=True),
     check('isinstance(predict([val_ds[0]["image"].convert("RGB")]), list) and float(res["map"]) >= 0',
           'Post-processing returns one result per image and mAP was computed.', 'return processor.post_process_object_detection(outputs, threshold=threshold, target_sizes=sizes)'),
@@ -274,6 +274,8 @@ with sv.VideoSink("counted_raw.mp4", out_info) as sink:
         frame = cv2.resize(frame, (W, H))
         detections = detect(frame)
         @@ detections = track(detections) ||| pass  # TODO: give every detection a tracker_id: detections = track(detections)
+        if detections.tracker_id is not None:
+            detections = detections[detections.tracker_id != -1]   # trackers gives -1 to tracks not confirmed yet; keep real IDs only
         @@ crossed_in, crossed_out = line_zone.trigger(detections) ||| pass  # TODO: count line crossings: crossed_in, crossed_out = line_zone.trigger(detections)
         labels = [f"#{t}" for t in detections.tracker_id] if detections.tracker_id is not None else []
         frame = box_ann.annotate(frame.copy(), detections)
@@ -306,7 +308,7 @@ else:
 1. **Threshold choice:** compute precision and recall on the validation set at confidence 0.3, 0.5 and 0.7. Which would you ship for a hospital PPE check, and why?
 2. **ID switches:** set the detection threshold in `detect()` to 0.7 and rerun tracking on 150 frames. Do IDs change more often? Why?
 3. **Per-lane counting:** add a second `LineZone` covering only the left half of the road and compare the counts.
-4. **Train longer:** set `EPOCHS = 20` (≈ 12 min on a T4) and compare the mAP with your 8-epoch run.''', extra=True),
+4. **Train longer:** set `EPOCHS = 20` (≈ 20 min on a T4) and compare the mAP with your 5-epoch run.''', extra=True),
     code('''# Extra 1
 for conf in (0.3, 0.5, 0.7):
     tp = fp = fn = 0
@@ -336,6 +338,8 @@ except ImportError:
     tracker2 = sv.ByteTrack(); track2 = tracker2.update_with_detections
 for frame in sv.get_video_frames_generator(video_path, end=N_FRAMES):
     d = track2(detect(cv2.resize(frame, (W, H))))
+    if d.tracker_id is not None:
+        d = d[d.tracker_id != -1]
     left.trigger(d)
 print("left half: IN", left.in_count, "OUT", left.out_count)''',
          'Extra 3 answer', 'Counts for the left half only, smaller than the full-line counts', '—',

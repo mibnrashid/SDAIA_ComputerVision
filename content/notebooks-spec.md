@@ -27,7 +27,7 @@ expected output in the tables below. Highest priority first: 1B (Sunday), then 2
 | 2B | 6 | Loads CPPE-5 from the Hub and makes a 90/10 train/val split |
 | 2B | 12 | Builds the processor, the on-the-fly transform and the collate function |
 | 2B | 13 | Loads RT-DETRv2 with a new 5-class head |
-| 2B | 15 | Fine-tunes RT-DETRv2 on 900 images for 8 epochs |
+| 2B | 15 | Fine-tunes RT-DETRv2 on 900 images for 5 epochs |
 | 2B | 16 | Escape: load a public CPPE-5 fine-tuned RT-DETR instead |
 | 2B | 20 | TODO 2: post-processing with target_sizes; then COCO mAP on the validation set |
 | 2B | 27 | Downloads the supervision sample video and the COCO detector |
@@ -239,12 +239,12 @@ transformers 5.23, datasets 5.2, supervision 0.32 and trackers. Differences from
 | 12 | code | Builds the processor, the on-the-fly transform and the collate function **[Run before class]** | PRE-WRITTEN | pixel_values (3, 480, 480) · label keys include class_labels and boxes · boxes are normalised cxcywh between 0 and 1 | KeyError on "image_id" → check the column names with print(train_ds) |
 | 13 | code | Loads RT-DETRv2 with a new 5-class head **[Run before class]** | PRE-WRITTEN | A warning that some head weights were newly initialised (expected) and about 20 M parameters | The "newly initialized" warning is normal here — it is the new head |
 | 14 | markdown | Explains the next step | PRE-WRITTEN | — | — |
-| 15 | code | Fine-tunes RT-DETRv2 on 900 images for 8 epochs **[Run before class]** | PRE-WRITTEN | A progress bar to ~900 steps, loss falling from ~20+ to ~8–10, eval_loss each epoch, "training took ~4–6 min" | CUDA out of memory → lower per_device_train_batch_size to 4; too slow → use the escape cell below |
+| 15 | code | Fine-tunes RT-DETRv2 on 900 images for 5 epochs **[Run before class]** | PRE-WRITTEN | A progress bar to ~570 steps, loss falling from ~13 to ~9, eval_loss each epoch, "training took ~5 min" (measured on a Colab T4, Dec 2026: about 1 min per epoch) | CUDA out of memory → lower per_device_train_batch_size to 4; too slow → use the escape cell below |
 | 16 | code | Escape: load a public CPPE-5 fine-tuned RT-DETR instead **[Run before class]** | PRE-WRITTEN | Nothing unless USE_PRETRAINED = True; then "loaded … {0: 'Coverall', …}" | If the label order differs from CATEGORIES, the printed id2label shows the mapping actually used |
 | 17 | markdown | Explains the next step | PRE-WRITTEN | — | — |
 | 18 | code | Plots train and validation loss from the Trainer log | PRE-WRITTEN | Train loss falling steeply then flattening; val loss falling — still going down at the end means more epochs would help | Empty plot in FAST mode: only 4 steps were run |
 | 19 | markdown | Explains the next step | PRE-WRITTEN | — | — |
-| 20 | code | TODO 2: post-processing with target_sizes; then COCO mAP on the validation set **[Run before class]** | TODO: `return None  # TODO: post_process_object_detection(outputs, threshold=threshold, target_sizes=sizes)` | val mAP@0.5:0.95 around 0.15–0.30 and mAP@0.5 around 0.30–0.55 after 8 epochs; Coverall and Mask highest, Goggles lowest | Without target_sizes the boxes stay normalised (0–1) and mAP is ~0 |
+| 20 | code | TODO 2: post-processing with target_sizes; then COCO mAP on the validation set **[Run before class]** | TODO: `return None  # TODO: post_process_object_detection(outputs, threshold=threshold, target_sizes=sizes)` | val mAP@0.5:0.95 around 0.30–0.37 and mAP@0.5 around 0.60–0.66 after 5 epochs (8 epochs gave 0.37 / 0.66 on a T4); Coverall highest, Gloves and Goggles lowest | Without target_sizes the boxes stay normalised (0–1) and mAP is ~0 |
 | 21 | code | Checks the TODO above and prints ✅ or a hint | PRE-WRITTEN | ✅ Post-processing returns one result per image and mAP was computed. | Prints the hint until the TODO line is right |
 | 22 | markdown | Explains the next step | PRE-WRITTEN | — | — |
 | 23 | markdown | Explains the next step | PRE-WRITTEN | — | — |
