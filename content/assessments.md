@@ -157,21 +157,21 @@ Key: `ACBDBADCCABDADBCDBCA`
 - D. It looks up the image in its training set
 - *Answer B — Embed the image and one sentence per class ("a photo of a …"); the most similar sentence wins.*
 
-**19. [Day 3 · CLIP failures]** An apple with a paper label reading "iPod" is classified by CLIP as an iPod. What is this called?
+**19. [Day 3 · CLIP failures]** An apple with a paper label reading "iPod" is classified by CLIP as an iPod. Why does this happen?
 
-- A. An out-of-memory error
-- B. A tracking ID switch
-- C. A typographic attack ✔
-- D. A box format mismatch
-- *Answer C — Written text in the image hijacks CLIP's prediction: a typographic attack.*
+- A. Its image encoder cannot see the colour of the apple
+- B. The label hides the apple, so no apple pixels remain
+- C. It learned that words in a photo often match its caption ✔
+- D. CLIP only knows electronic devices, never any fruit
+- *Answer C — CLIP learned from photo–caption pairs, where text in the image usually matches the caption, so readable text can outweigh the object itself.*
 
-**20. [Day 3 · Text → box → mask]** You need exact masks for "every forklift" with no labelled data. Which combination fits best?
+**20. [Day 3 · Text → box → mask]** You need exact masks for "every forklift" with no labelled data. Which pipeline fits best?
 
-- A. Grounding DINO for boxes, then SAM for masks ✔
-- B. CLIP alone, since it returns object masks
-- C. A U-Net trained from scratch on ten photos
-- D. Keypoint R-CNN with a text prompt added
-- *Answer A — Detect with words (Grounding DINO), then prompt SAM with the boxes: the Grounded SAM pattern.*
+- A. A text-prompted detector for boxes, then a promptable segmenter ✔
+- B. CLIP alone, since it returns a full mask for every object it sees
+- C. A U-Net trained from scratch on ten unlabelled forklift photos
+- D. A classifier per image, then colour the whole image as forklift
+- *Answer A — Text → boxes needs an open-vocabulary detector (e.g. Grounding DINO); boxes → exact masks is what a promptable segmenter (e.g. SAM) does.*
 
 ## Post-test
 
@@ -193,13 +193,13 @@ Key: `CADBBCADDBACCDABDACB`
 - D. 10
 - *Answer A — uint8 wraps around at 256: 260 − 256 = 4, so the bright pixel turns almost black.*
 
-**3. [Day 1 · BGR vs RGB]** Which call fixes colours for an image read with `cv2.imread` before showing it in Matplotlib?
+**3. [Day 1 · BGR vs RGB]** A model trained on RGB photos receives frames straight from `cv2.imread`. How does a red stop sign look to the model?
 
-- A. img.astype(np.float32) / 255.0
-- B. cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
-- C. np.transpose(img, (2, 0, 1))
-- D. cv2.cvtColor(img, cv2.COLOR_BGR2RGB) ✔
-- *Answer D — OpenCV loads B, G, R; cvtColor with COLOR_BGR2RGB reorders the channels.*
+- A. Grey, because OpenCV drops the colour information
+- B. Red as normal, because the pixel values are the same
+- C. Upside down, because OpenCV flips the rows of images
+- D. Blue, because the red and blue channels are swapped ✔
+- *Answer D — OpenCV stores channels as B, G, R; read as R, G, B, the red values land in the blue channel.*
 
 **4. [Day 1 · Kernel as pattern detector]** The kernel −1 0 1 slides across a row 0 0 0 9 9. At which positions is the output largest?
 
@@ -281,13 +281,13 @@ Key: `CADBBCADDBACCDABDACB`
 - D. The loss function ignores every pixel on the edges
 - *Answer C — Information destroyed by pooling cannot be recovered by upsampling alone; U-Net skips bring it back.*
 
-**14. [Day 2 · Counting needs tracking]** Two people cross paths in a video and their track numbers swap. What is this failure called?
+**14. [Day 2 · Counting needs tracking]** A line counter uses a detector only, with no tracker. One car stays on the line for 10 frames. What goes wrong?
 
-- A. A false negative
-- B. An NMS failure
-- C. A box overflow
-- D. An ID switch ✔
-- *Answer D — An ID switch: two tracks swap identities when objects cross or overlap.*
+- A. The car is never detected while it is on the line
+- B. The detector boxes become larger in every frame
+- C. Nothing, since one box per frame means one car
+- D. The same car can be counted again in many frames ✔
+- *Answer D — Without a tracker ID the counter cannot tell that the box in each frame is the same car.*
 
 **15. [Day 3 · Closed-set overconfidence]** A classifier trained only on 10 fruit types is shown a shoe and answers "banana, 95%". What is the main reason?
 
@@ -587,7 +587,7 @@ Key: `BDACABDCBADBCADCBACDBABDCABDAC`
 |---|---|---|---|
 | 1 | Image shape | You load a 640 × 480 colour photo with OpenCV into a NumPy a… | You open an 800 × 600 colour photo (width × height) with PIL… |
 | 2 | uint8 overflow | A uint8 pixel holds 200. You add 100 without converting the … | A uint8 pixel holds 250. You add 10 without converting the t… |
-| 3 | BGR vs RGB | You show an image loaded with `cv2.imread` using Matplotlib … | Which call fixes colours for an image read with `cv2.imread`… |
+| 3 | BGR vs RGB | You show an image loaded with `cv2.imread` using Matplotlib … | A model trained on RGB photos receives frames straight from … |
 | 4 | Kernel as pattern detector | A kernel slides over an image. Where does it give its larges… | The kernel −1 0 1 slides across a row 0 0 0 9 9. At which po… |
 | 5 | Output size formula | A conv layer has input W = 32, kernel K = 3, padding P = 1, … | A conv layer has input W = 64, kernel K = 5, padding P = 2, … |
 | 6 | Overfitting | Training loss keeps falling while validation loss starts ris… | Training accuracy keeps climbing to 99% while validation acc… |
@@ -598,7 +598,7 @@ Key: `BDACABDCBADBCADCBACDBABDCABDAC`
 | 11 | No accuracy in detection | Why is accuracy not used to evaluate an object detector?… | Detection results are counted as TP, FP, FN and TN. Which co… |
 | 12 | Semantic vs instance | You must count three people who are touching each other in a… | A model colours every road pixel grey and every sky pixel bl… |
 | 13 | U-Net skips | What do the skip connections in a U-Net carry to the decoder… | Why are the boundaries of a plain encoder–decoder (no skips)… |
-| 14 | Counting needs tracking | Why does counting cars crossing a line need a tracker, not o… | Two people cross paths in a video and their track numbers sw… |
+| 14 | Counting needs tracking | Why does counting cars crossing a line need a tracker, not o… | A line counter uses a detector only, with no tracker. One ca… |
 | 15 | Closed-set overconfidence | A cat-vs-dog classifier is shown a car and answers "dog, 97%… | A classifier trained only on 10 fruit types is shown a shoe … |
 | 16 | ViT tokens | A ViT cuts a 224 × 224 image into 16 × 16 patches and adds a… | CLIP's ViT-B/32 cuts a 224 × 224 image into 32 × 32 patches … |
 | 17 | Contrastive learning | In contrastive self-supervised learning, what is a positive … | What is the real goal of a self-supervised pretext task such… |

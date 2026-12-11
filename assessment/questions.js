@@ -200,23 +200,23 @@ var TESTS = {
    "day": 3
   },
   {
-   "q": "An apple with a paper label reading \"iPod\" is classified by CLIP as an iPod. What is this called?",
+   "q": "An apple with a paper label reading \"iPod\" is classified by CLIP as an iPod. Why does this happen?",
    "options": [
-    "An out-of-memory error",
-    "A tracking ID switch",
-    "A typographic attack",
-    "A box format mismatch"
+    "Its image encoder cannot see the colour of the apple",
+    "The label hides the apple, so no apple pixels remain",
+    "It learned that words in a photo often match its caption",
+    "CLIP only knows electronic devices, never any fruit"
    ],
    "topic": "CLIP failures",
    "day": 3
   },
   {
-   "q": "You need exact masks for \"every forklift\" with no labelled data. Which combination fits best?",
+   "q": "You need exact masks for \"every forklift\" with no labelled data. Which pipeline fits best?",
    "options": [
-    "Grounding DINO for boxes, then SAM for masks",
-    "CLIP alone, since it returns object masks",
-    "A U-Net trained from scratch on ten photos",
-    "Keypoint R-CNN with a text prompt added"
+    "A text-prompted detector for boxes, then a promptable segmenter",
+    "CLIP alone, since it returns a full mask for every object it sees",
+    "A U-Net trained from scratch on ten unlabelled forklift photos",
+    "A classifier per image, then colour the whole image as forklift"
    ],
    "topic": "Text → box → mask",
    "day": 3
@@ -246,12 +246,12 @@ var TESTS = {
    "day": 1
   },
   {
-   "q": "Which call fixes colours for an image read with `cv2.imread` before showing it in Matplotlib?",
+   "q": "A model trained on RGB photos receives frames straight from `cv2.imread`. How does a red stop sign look to the model?",
    "options": [
-    "img.astype(np.float32) / 255.0",
-    "cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)",
-    "np.transpose(img, (2, 0, 1))",
-    "cv2.cvtColor(img, cv2.COLOR_BGR2RGB)"
+    "Grey, because OpenCV drops the colour information",
+    "Red as normal, because the pixel values are the same",
+    "Upside down, because OpenCV flips the rows of images",
+    "Blue, because the red and blue channels are swapped"
    ],
    "topic": "BGR vs RGB",
    "day": 1
@@ -367,12 +367,12 @@ var TESTS = {
    "day": 2
   },
   {
-   "q": "Two people cross paths in a video and their track numbers swap. What is this failure called?",
+   "q": "A line counter uses a detector only, with no tracker. One car stays on the line for 10 frames. What goes wrong?",
    "options": [
-    "A false negative",
-    "An NMS failure",
-    "A box overflow",
-    "An ID switch"
+    "The car is never detected while it is on the line",
+    "The detector boxes become larger in every frame",
+    "Nothing, since one box per frame means one car",
+    "The same car can be counted again in many frames"
    ],
    "topic": "Counting needs tracking",
    "day": 2
