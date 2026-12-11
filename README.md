@@ -15,7 +15,7 @@ Every page works from disk and from GitHub Pages.
 | `notebooks/` | 7 Colab labs × solved/unsolved, and `weights/` for the Lab 1B escape cells |
 | `activities/` | 9 browser activities |
 | `assessment/` | Pre-test, post-test, theory exam |
-| `project/` | Project brief, rubric and the Team & idea form |
+| `project/` | Project brief, rubric and the Project submission form |
 | `results/` | Instructor-only results page (password) |
 | `resources/` | Docs links, datasets, "Go deeper", glossary |
 | `content/` | Source markdown (plan, slides, specs) — not linked from the site |

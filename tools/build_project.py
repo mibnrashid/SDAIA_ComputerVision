@@ -4,7 +4,7 @@
 
 The markdown is converted with a tiny converter (headings, paragraphs,
 lists, tables, code blocks, bold) so the page never drifts from the brief.
-The page adds the "Team & idea" form (saved to localStorage, exportable as
+The page adds the "Project submission" form (saved to localStorage, exportable as
 text). Also checks that the rubric adds to 60 and the grading to 100.
 """
 import html
@@ -81,31 +81,31 @@ def check_points(md):
 
 FORM = '''    <section class="panel brief" id="team">
       <div>
-        <h2>Team &amp; idea</h2>
-        <p>Fill this in on Day 1 night. It saves on this device as you type. When it is ready, press <strong>Send to Musa</strong>. You can change it and send again later (for example when the repo exists); Musa sees the latest version.</p>
+        <h2>Project submission</h2>
+        <p>One person per team fills this in. Press <strong>Submit</strong> on Day 1 night with your team, dataset and idea, then <strong>submit again on Day 3</strong> with the GitHub repo link. You can submit as many times as you like; Musa sees the latest one. The form is also saved on this device as you type.</p>
         <form id="team-form" class="tform">
-          <label>Team name <input type="text" name="team" maxlength="60"></label>
-          <label>Member 1 (full name) <input type="text" name="m1" maxlength="80"></label>
+          <label>Team name <input type="text" name="team" maxlength="60" required></label>
+          <label>Member 1 (full name) <input type="text" name="m1" maxlength="80" required></label>
           <label>Member 2 <input type="text" name="m2" maxlength="80"></label>
           <label>Member 3 (optional) <input type="text" name="m3" maxlength="80"></label>
-          <label class="wide">Kaggle dataset link <input type="text" name="data" maxlength="200" placeholder="https://www.kaggle.com/datasets/…"></label>
+          <label class="wide">Project description (2–4 sentences: what your model does, on what data, and why it is useful)
+            <textarea name="desc" rows="4" maxlength="800" placeholder="e.g. We classify photos of recycling into six materials so a sorting bin could tell the user where to throw each item."></textarea></label>
           <label>Task
             <select name="task">
               <option value="">— choose —</option>
-              <option>Classification</option><option>Detection</option>
+              <option>Classification</option><option>Detection</option><option>Segmentation</option><option>Other</option>
             </select></label>
-          <label>Classes (how many, which) <input type="text" name="classes" maxlength="160" placeholder="e.g. 6: plastic, paper, metal, glass, cardboard, trash"></label>
-          <label>Model plan <input type="text" name="model" maxlength="120" placeholder="e.g. pretrained ResNet-18, new head"></label>
-          <label class="wide">GitHub repo URL <input type="text" name="repo" maxlength="200" placeholder="https://github.com/…"></label>
+          <label id="other-wrap" hidden>Other task (describe) <input type="text" name="task_other" maxlength="120" placeholder="e.g. tracking, pose, image similarity"></label>
+          <label class="wide">Kaggle dataset link <input type="text" name="data" maxlength="200" placeholder="https://www.kaggle.com/datasets/…"></label>
+          <label class="wide">GitHub repo URL (needed by Day 3) <input type="text" name="repo" maxlength="200" placeholder="https://github.com/…"></label>
         </form>
         <div class="rowline" style="margin-top:var(--s3)">
-          <button type="button" class="btn" id="send">Send to Musa</button>
+          <button type="button" class="btn" id="send">Submit</button>
           <button type="button" class="btn btn--ghost" id="export">Export as text</button>
-          <button type="button" class="btn btn--ghost" id="copy">Copy</button>
           <button type="button" class="btn btn--ghost" id="clear">Clear form</button>
           <span class="small" id="status" aria-live="polite"></span>
         </div>
-        <textarea id="out" class="hidden" rows="14" readonly></textarea>
+        <textarea id="out" class="hidden" rows="12" readonly></textarea>
       </div>
     </section>'''
 
@@ -124,9 +124,10 @@ STYLE = '''    .brief { margin-bottom: var(--s4); }
     .tform { display: grid; gap: var(--s3); grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
     .tform label { display: grid; gap: 4px; font-size: var(--fs-small); font-weight: 700; }
     .tform .wide { grid-column: 1 / -1; }
-    .tform input, .tform select, #out { font: inherit; font-weight: 400; padding: 0.55rem 0.7rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--paper); }
+    .tform input, .tform select, .tform textarea, #out { font: inherit; font-weight: 400; padding: 0.55rem 0.7rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--paper); }
     #out { width: 100%; margin-top: var(--s3); font-family: var(--font-mono); font-size: 0.85rem; }
-    .hidden { display: none; }
+    .hidden, .tform [hidden] { display: none; }
+    .tform textarea { resize: vertical; }
     .rowline { display: flex; gap: var(--s3); align-items: center; flex-wrap: wrap; }'''
 
 SCRIPT = '''  <script src="../assets/store.js"></script>
@@ -134,47 +135,55 @@ SCRIPT = '''  <script src="../assets/store.js"></script>
     (function () {
       'use strict';
       var form = document.getElementById('team-form'), out = document.getElementById('out'), status = document.getElementById('status');
-      var KEY = 'project-team', saved = Store.get(KEY, {});
+      var otherWrap = document.getElementById('other-wrap');
+      var KEY = 'project-team', LAST = 'project-submitted', saved = Store.get(KEY, {});
       Array.prototype.forEach.call(form.elements, function (el) { if (el.name && saved[el.name]) el.value = saved[el.name]; });
+      function syncOther() { otherWrap.hidden = form.task.value !== 'Other'; }
+      function data() {
+        var d = {};
+        Array.prototype.forEach.call(form.elements, function (el) { if (el.name) d[el.name] = el.value.trim(); });
+        if (d.task !== 'Other') d.task_other = '';
+        return d;
+      }
+      function when(iso) { return new Date(iso).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); }
+      function showLast() {
+        var t = Store.get(LAST, null);
+        status.textContent = t ? (Store.pending() ? 'Saved — will be sent when the internet is back.' : '✓ Submitted ' + when(t)) : '';
+      }
+      syncOther(); showLast();
       form.addEventListener('input', function () {
-        var data = {};
-        Array.prototype.forEach.call(form.elements, function (el) { if (el.name) data[el.name] = el.value.trim(); });
-        Store.set(KEY, data);
-        status.textContent = 'Saved on this device';
+        syncOther();
+        Store.set(KEY, data());
+        status.textContent = 'Saved on this device (not submitted yet)';
       });
+      form.addEventListener('change', syncOther);
       function text() {
-        var d = Store.get(KEY, {}), L = [];
-        L.push('PROJECT TEAM — Computer Vision for Developers');
+        var d = data(), L = [];
+        L.push('PROJECT SUBMISSION — Computer Vision for Developers');
         L.push('Team: ' + (d.team || ''));
         L.push('Members: ' + [d.m1, d.m2, d.m3].filter(Boolean).join(', '));
+        L.push('Task: ' + (d.task === 'Other' ? 'Other — ' + (d.task_other || '') : (d.task || '')));
+        L.push('Description: ' + (d.desc || ''));
         L.push('Dataset: ' + (d.data || ''));
-        L.push('Task: ' + (d.task || ''));
-        L.push('Classes: ' + (d.classes || ''));
-        L.push('Model plan: ' + (d.model || ''));
         L.push('Repo: ' + (d.repo || ''));
         return L.join('\\n');
       }
       document.getElementById('export').addEventListener('click', function () {
         out.value = text(); out.classList.remove('hidden'); out.focus(); out.select();
       });
-      document.getElementById('copy').addEventListener('click', function () {
-        out.value = text(); out.classList.remove('hidden'); out.select();
-        function ok() { status.textContent = 'Copied — paste it in the class group'; }
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(out.value).then(ok, function () { document.execCommand('copy'); ok(); });
-        } else { document.execCommand('copy'); ok(); }
-      });
       document.getElementById('send').addEventListener('click', function () {
-        var d = Store.get(KEY, {});
+        var d = data();
+        Store.set(KEY, d);
         if (!d.team || !d.m1) { status.textContent = 'Add at least the team name and member 1 first.'; return; }
+        if (!d.task || !d.desc) { status.textContent = 'Choose a task and write a short description first.'; return; }
+        if (d.task === 'Other' && !d.task_other) { status.textContent = 'Describe the "Other" task first.'; return; }
         Store.submit('project-team', { team: d.team, name: [d.m1, d.m2, d.m3].filter(Boolean).join(', '), payload: d });
-        status.textContent = Store.pending() ? 'Saved. It will be sent when the internet is back.' : 'Sending…';
+        Store.set(LAST, new Date().toISOString());
+        showLast();
       });
-      Store.onSync(function (n) {
-        if (n === 0 && /Sending|internet/.test(status.textContent)) status.textContent = '✓ Sent to Musa';
-      });
+      Store.onSync(function () { if (/Submitted|internet/.test(status.textContent) || Store.get(LAST, null)) showLast(); });
       document.getElementById('clear').addEventListener('click', function () {
-        if (window.confirm('Clear the team form on this device?')) { form.reset(); Store.remove(KEY); out.classList.add('hidden'); status.textContent = 'Cleared'; }
+        if (window.confirm('Clear the form on this device? (Anything already submitted stays with Musa.)')) { form.reset(); Store.remove(KEY); syncOther(); out.classList.add('hidden'); status.textContent = 'Cleared'; }
       });
     })();
   </script>'''
@@ -185,7 +194,7 @@ def main():
     check_points(md)
     body_html = md_to_html(md)
     sections = re.findall(r'<section class="panel brief" id="([^"]+)"><div><h2>(.*?)</h2>', body_html)
-    toc = '<nav class="toc" aria-label="On this page">' + ''.join(f'<a href="#{s}">{t}</a>' for s, t in sections) + '<a href="#team">Team &amp; idea</a></nav>'
+    toc = '<nav class="toc" aria-label="On this page">' + ''.join(f'<a href="#{s}">{t}</a>' for s, t in sections) + '<a href="#team">Project submission</a></nav>'
     body = f'''    <section class="section--tight">
       <div class="container">
         {toc}

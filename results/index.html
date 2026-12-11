@@ -26,6 +26,7 @@
     .stat { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: var(--s3) var(--s4); }
     .stat b { display: block; font-size: 1.5rem; font-variant-numeric: tabular-nums; }
     .err { color: var(--coral-ink); font-weight: 700; }
+    .when { font-size: 0.75rem; color: var(--text-muted); font-weight: 400; }
     [hidden] { display: none !important; }
   </style>
 </head>
@@ -50,7 +51,7 @@
       <p class="small muted">One row per student name (latest attempt of each test). Names are matched ignoring case and extra spaces, so ask students to type the same full name every time.</p>
       <div class="tablewrap"><table id="t-tests"></table></div>
 
-      <h2>Project teams</h2>
+      <h2>Project submissions</h2>
       <div class="tablewrap"><table id="t-teams"></table></div>
 
       <h2>Activities (best score per team)</h2>
@@ -84,7 +85,7 @@
         for (var i = 0; i < k.length; i++) if (answers[i] === k[i]) s++;
         return { score: s, max: k.length };
       }
-      function fmtTime(t) { var d = new Date(t); return isNaN(d) ? '' : d.toLocaleString('en-GB', { weekday: 'short', hour: '2-digit', minute: '2-digit' }); }
+      function fmtTime(t) { var d = new Date(t); return isNaN(d) ? '' : d.toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); }
 
       function table(el, head, body) {
         el.innerHTML = '<thead><tr>' + head.map(function (h) { return '<th>' + esc(h) + '</th>'; }).join('') + '</tr></thead><tbody>' +
@@ -120,20 +121,19 @@
           if (!r) return td('—', 'num muted', -1);
           var g = grade(kind, r.answers) || { score: r.score, max: r.max };
           var flag = (r.score != null && g.score !== r.score) ? ' <span class="err" title="The score the browser sent (' + r.score + ') does not match the re-graded score">!</span>' : '';
-          return td(g.score + ' / ' + g.max + flag, 'num', g.score);
+          return td(g.score + ' / ' + g.max + flag + '<br><span class="when">' + fmtTime(r.created_at) + '</span>', 'num', g.score);
         };
         var list = Object.keys(people).sort().map(function (k) { return people[k]; });
         var sum = { pre: [], post: [], exam: [] };
-        table($('t-tests'), ['Name', 'Pre-test', 'Post-test', 'Change', 'Exam', 'Last seen'], list.map(function (p) {
+        table($('t-tests'), ['Name', 'Pre-test', 'Post-test', 'Change', 'Exam'], list.map(function (p) {
           var gp = p.pretest && (grade('pretest', p.pretest.answers) || p.pretest);
           var gq = p.posttest && (grade('posttest', p.posttest.answers) || p.posttest);
           var ge = p.exam && (grade('exam', p.exam.answers) || p.exam);
           if (gp) sum.pre.push(gp.score); if (gq) sum.post.push(gq.score); if (ge) sum.exam.push(ge.score);
           var d = gp && gq ? gq.score - gp.score : null;
-          var last = [p.pretest, p.posttest, p.exam].filter(Boolean).map(function (r) { return r.created_at; }).sort().pop();
           return [td(esc(p.name)), cell(p.pretest, 'pretest'), cell(p.posttest, 'posttest'),
                   td(d == null ? '—' : (d >= 0 ? '+' : '') + d, 'num ' + (d > 0 ? 'up' : d < 0 ? 'down' : ''), d == null ? -999 : d),
-                  cell(p.exam, 'exam'), td(fmtTime(last), 'num', last)];
+                  cell(p.exam, 'exam')];
         }));
         var avg = function (a) { return a.length ? (a.reduce(function (x, y) { return x + y; }, 0) / a.length).toFixed(1) : '—'; };
         $('stats').innerHTML = [
@@ -142,16 +142,19 @@
           ['Rows', rows.length]
         ].map(function (s) { return '<div class="stat"><span class="small muted">' + s[0] + '</span><b>' + s[1] + '</b></div>'; }).join('');
 
-        // ---- teams (latest version per team name)
-        var teams = {};
+        // ---- project submissions (latest per team name)
+        var teams = {}, count = {};
         rows.filter(function (r) { return r.kind === 'project-team'; }).forEach(function (r) {
-          var k = norm(r.team); if (!teams[k] || r.created_at > teams[k].created_at) teams[k] = r;
+          var k = norm(r.team); count[k] = (count[k] || 0) + 1;
+          if (!teams[k] || r.created_at > teams[k].created_at) teams[k] = r;
         });
-        table($('t-teams'), ['Team', 'Members', 'Dataset', 'Task', 'Classes', 'Model plan', 'Repo', 'Sent'],
+        table($('t-teams'), ['Team', 'Members', 'Task', 'Description', 'Dataset', 'Repo', 'Last submitted'],
           Object.keys(teams).sort().map(function (k) {
             var r = teams[k], d = r.payload || {};
-            var link = function (u) { return /^https?:\/\//.test(u || '') ? '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(u.replace(/^https?:\/\/(www\.)?/, '')) + '</a>' : esc(u); };
-            return [td('<strong>' + esc(r.team) + '</strong>'), td(esc(r.name)), td(link(d.data)), td(esc(d.task)), td(esc(d.classes)), td(esc(d.model)), td(link(d.repo)), td(fmtTime(r.created_at), 'num', r.created_at)];
+            var link = function (u) { return /^https?:\/\//.test(u || '') ? '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(u.replace(/^https?:\/\/(www\.)?/, '')) + '</a>' : (u ? esc(u) : '<span class="muted">—</span>'); };
+            var task = d.task === 'Other' ? 'Other: ' + (d.task_other || '') : (d.task || '');
+            return [td('<strong>' + esc(r.team) + '</strong>'), td(esc(r.name)), td(esc(task)), td(esc(d.desc || '')), td(link(d.data)), td(link(d.repo)),
+                    td(fmtTime(r.created_at) + (count[k] > 1 ? '<br><span class="when">' + count[k] + ' submissions</span>' : ''), 'num', r.created_at)];
           }));
 
         // ---- activities

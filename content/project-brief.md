@@ -43,9 +43,9 @@ Every team member gets the same project mark.
 
 | When | What |
 |---|---|
-| **Day 1 night** (Sun 13 Dec) | Team formed and Kaggle dataset chosen (form at the bottom of this page, then press Send to Musa) |
+| **Day 1 night** (Sun 13 Dec) | Team formed, Kaggle dataset chosen, idea written: fill in **Project submission** at the bottom of this page and press Submit |
 | **Day 2 night** (Mon 14 Dec) | GitHub repo exists with a README naming the dataset, and a notebook that loads the data |
-| **Day 3 at 2:00** (Tue 15 Dec) | Final notebook and README pushed; 5-minute presentation |
+| **Day 3 at 2:00** (Tue 15 Dec) | Final notebook and README pushed, **Submit the form again with the repo link**; 5-minute presentation |
 
 ## Getting a Kaggle dataset into Colab
 

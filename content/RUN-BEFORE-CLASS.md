@@ -31,8 +31,8 @@ If Lab 2B training takes longer than 6 minutes, lower `EPOCHS` in the training c
 
 ## 3 · Collecting results
 
-- Everything is sent to Supabase automatically: pre-test, post-test, exam, the project **Team & idea** form
-  (students press **Send to Musa**) and every activity score. Students see "✓ Sent to your instructor".
+- Everything is sent to Supabase automatically: pre-test, post-test, exam, the **Project submission** form
+  (students press **Submit**; the latest submission per team counts) and every activity score. Students see "✓ Sent to your instructor".
 - Open `results/` on the site (not linked anywhere) and enter the instructor password: pre vs post per student,
   the exam re-graded from the real keys, teams with their dataset and repo links, activity scores per team, CSV download.
 - Ask students to type the **same full name** on every test; names are matched ignoring case and extra spaces.
