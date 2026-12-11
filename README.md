@@ -1,6 +1,6 @@
 # Computer Vision for Developers
 
-A three-day course designed and taught by **Musa Ibn Rashid**, delivered at SDAIA Academy, 22–24 November 2026.
+A three-day course designed and taught by **Musa Ibn Rashid**, delivered at SDAIA Academy, 13–15 December 2026.
 The slides, labs, activities, assessments and project brief in this repository are his work.
 Live site: https://mibnrashid.github.io/SDAIA_ComputerVision/
 
@@ -16,9 +16,23 @@ Every page works from disk and from GitHub Pages.
 | `activities/` | 9 browser activities |
 | `assessment/` | Pre-test, post-test, theory exam |
 | `project/` | Project brief, rubric and the Team & idea form |
+| `results/` | Instructor-only results page (password) |
 | `resources/` | Docs links, datasets, "Go deeper", glossary |
 | `content/` | Source markdown (plan, slides, specs) — not linked from the site |
 | `tools/` | Generators and checks (Python) |
+
+## Results database (Supabase)
+
+Tests, the project team form and activity scores are sent to the Supabase project **sdaia-courses**
+(table `submissions`, schema in `content/supabase-schema.sql`). Everything is also kept in localStorage,
+and rows wait in an outbox until the internet is back, so nothing is lost if the Wi-Fi drops.
+
+- **Results page:** `results/` (not linked from the site). Needs the instructor password.
+- **New run of the course:** change `COHORT` at the top of `assets/store.js` (e.g. `2027-02`). That gives every
+  browser a fresh start and keeps each run's rows separate.
+- **Free plan:** Supabase pauses a project after about a week with no traffic. Before the next run, open the
+  Supabase dashboard and press *Restore*.
+- The publishable key in `store.js` is meant to be public: it can only insert rows, never read them.
 
 ## Rebuilding after editing content
 

@@ -1,6 +1,6 @@
 # Slides — Day 3 · Seeing beyond labels
 
-Computer Vision for Developers · SDAIA Academy · Tue 24 Nov 2026
+Computer Vision for Developers · SDAIA Academy · Tue 15 Dec 2026
 
 ## How to read this file
 Same format as `slides-day1.md`. One `###` = one slide. Acts 6–8 carry a small on-screen badge "Read at home". `[STRETCH]` and `(cut first)` appear only in Notes. Footer: `SECTION LABEL · Day 3 · NN / TOTAL`.

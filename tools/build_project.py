@@ -82,7 +82,7 @@ def check_points(md):
 FORM = '''    <section class="panel brief" id="team">
       <div>
         <h2>Team &amp; idea</h2>
-        <p>Fill this in on Day 1 night. It saves on this device as you type. Then press <strong>Export as text</strong> and paste the text in the class group so Musa has your team.</p>
+        <p>Fill this in on Day 1 night. It saves on this device as you type. When it is ready, press <strong>Send to Musa</strong>. You can change it and send again later (for example when the repo exists); Musa sees the latest version.</p>
         <form id="team-form" class="tform">
           <label>Team name <input type="text" name="team" maxlength="60"></label>
           <label>Member 1 (full name) <input type="text" name="m1" maxlength="80"></label>
@@ -99,7 +99,8 @@ FORM = '''    <section class="panel brief" id="team">
           <label class="wide">GitHub repo URL <input type="text" name="repo" maxlength="200" placeholder="https://github.com/…"></label>
         </form>
         <div class="rowline" style="margin-top:var(--s3)">
-          <button type="button" class="btn" id="export">Export as text</button>
+          <button type="button" class="btn" id="send">Send to Musa</button>
+          <button type="button" class="btn btn--ghost" id="export">Export as text</button>
           <button type="button" class="btn btn--ghost" id="copy">Copy</button>
           <button type="button" class="btn btn--ghost" id="clear">Clear form</button>
           <span class="small" id="status" aria-live="polite"></span>
@@ -162,6 +163,15 @@ SCRIPT = '''  <script src="../assets/store.js"></script>
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(out.value).then(ok, function () { document.execCommand('copy'); ok(); });
         } else { document.execCommand('copy'); ok(); }
+      });
+      document.getElementById('send').addEventListener('click', function () {
+        var d = Store.get(KEY, {});
+        if (!d.team || !d.m1) { status.textContent = 'Add at least the team name and member 1 first.'; return; }
+        Store.submit('project-team', { team: d.team, name: [d.m1, d.m2, d.m3].filter(Boolean).join(', '), payload: d });
+        status.textContent = Store.pending() ? 'Saved. It will be sent when the internet is back.' : 'Sending…';
+      });
+      Store.onSync(function (n) {
+        if (n === 0 && /Sending|internet/.test(status.textContent)) status.textContent = '✓ Sent to Musa';
       });
       document.getElementById('clear').addEventListener('click', function () {
         if (window.confirm('Clear the team form on this device?')) { form.reset(); Store.remove(KEY); out.classList.add('hidden'); status.textContent = 'Cleared'; }

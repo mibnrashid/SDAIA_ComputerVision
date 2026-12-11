@@ -21,7 +21,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TITLES = {1: 'From pixels to features',
           2: 'Where is it, what shape is it, where is it going?',
           3: 'Seeing beyond labels'}
-DATES = {1: 'Sunday 22 November 2026', 2: 'Monday 23 November 2026', 3: 'Tuesday 24 November 2026'}
+DATES = {1: 'Sunday 13 December 2026', 2: 'Monday 14 December 2026', 3: 'Tuesday 15 December 2026'}
 
 ACTIVITY_LINKS = {
     'Introductions': (None, 'Icebreaker'),

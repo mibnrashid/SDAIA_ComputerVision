@@ -1,6 +1,6 @@
 # Slides — Day 1 · From pixels to features
 
-Computer Vision for Developers · SDAIA Academy · Sun 22 Nov 2026
+Computer Vision for Developers · SDAIA Academy · Sun 13 Dec 2026
 
 ## How to read this file
 - One `###` heading = one slide. Never merge two slides. Never split one slide. The slide count at the bottom must match the built deck.
@@ -14,7 +14,7 @@ Computer Vision for Developers · SDAIA Academy · Sun 22 Nov 2026
 
 ### 1.01 · Computer Vision for Developers
 Type: title
-Screen: SDAIA ACADEMY · Computer Vision for Developers · Day 1 — From pixels to features · 3 days · 22–24 November 2026 · Instructor: Musa Ibn Rashid
+Screen: SDAIA ACADEMY · Computer Vision for Developers · Day 1 — From pixels to features · 3 days · 13–15 December 2026 · Instructor: Musa Ibn Rashid
 Notes: Welcome everyone. Over three days we go from "what is a pixel" to models that find anything you can describe in words.
 
 ### 1.02 · About me

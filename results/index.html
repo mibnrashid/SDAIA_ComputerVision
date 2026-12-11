@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Results · Computer Vision for Developers · Musa Ibn Rashid</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/theme.css">
+  <link rel="stylesheet" href="../assets/site.css">
+  <style>
+    .wrap { max-width: 72rem; margin: 0 auto; padding: var(--s5) var(--s4); }
+    .rowline { display: flex; gap: var(--s3); align-items: center; flex-wrap: wrap; margin-bottom: var(--s4); }
+    .rowline input, .rowline select { font: inherit; padding: 0.55rem 0.7rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--paper); }
+    h1 { font-family: var(--font-display); margin-bottom: var(--s2); }
+    h2 { font-family: var(--font-display); font-size: var(--fs-h3); margin: var(--s5) 0 var(--s2); }
+    .tablewrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: var(--fs-small); }
+    th, td { text-align: left; padding: 0.5rem 0.7rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+    thead th { background: var(--ink); color: var(--text-on-dark); font-size: 0.72rem; letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
+    tbody tr:nth-child(even) td { background: var(--card-2); }
+    td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .up { color: var(--teal-dark); font-weight: 700; }
+    .down { color: var(--coral-ink); font-weight: 700; }
+    .stats { display: flex; gap: var(--s4); flex-wrap: wrap; margin: var(--s3) 0; }
+    .stat { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: var(--s3) var(--s4); }
+    .stat b { display: block; font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+    .err { color: var(--coral-ink); font-weight: 700; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <main class="wrap" id="main">
+    <a class="back" href="../index.html">← Course home</a>
+    <h1>Results</h1>
+    <p class="muted small">Instructor only. Scores for the tests are re-graded here from the answers each student sent, using the real answer keys.</p>
+
+    <form class="rowline" id="login">
+      <input type="password" id="pass" placeholder="Instructor password" autocomplete="current-password" required>
+      <select id="cohort"></select>
+      <button class="btn" type="submit">Load</button>
+      <button class="btn btn--ghost" type="button" id="csv" hidden>Download CSV (all rows)</button>
+      <span class="small" id="msg" role="status"></span>
+    </form>
+
+    <div id="out" hidden>
+      <div class="stats" id="stats"></div>
+
+      <h2>Pre-test, post-test and exam</h2>
+      <p class="small muted">One row per student name (latest attempt of each test). Names are matched ignoring case and extra spaces, so ask students to type the same full name every time.</p>
+      <div class="tablewrap"><table id="t-tests"></table></div>
+
+      <h2>Project teams</h2>
+      <div class="tablewrap"><table id="t-teams"></table></div>
+
+      <h2>Activities (best score per team)</h2>
+      <div class="tablewrap"><table id="t-acts"></table></div>
+    </div>
+  </main>
+
+  <script src="../assets/store.js"></script>
+  <script src="../assets/activities.js"></script>
+  <script src="../assessment/keys.js"></script>
+  <script>
+    (function () {
+      'use strict';
+      var $ = function (id) { return document.getElementById(id); };
+      var LETTERS = 'ABCD';
+      var KEYS = JSON.parse(decodeURIComponent(escape(window.atob(TEST_KEYS_B64))));
+      var rows = [];
+
+      var cohortSel = $('cohort');
+      [[Store.COHORT, 'This run (' + Store.COHORT + ')'], ['', 'All runs'], ['test', 'Test rows']].forEach(function (c) {
+        var o = document.createElement('option'); o.value = c[0]; o.textContent = c[1]; cohortSel.appendChild(o);
+      });
+      try { $('pass').value = sessionStorage.getItem('cvd-results-pass') || ''; } catch (e) {}
+
+      function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
+      function norm(n) { return String(n || '').trim().replace(/\s+/g, ' ').toLowerCase(); }
+      function grade(kind, answers) {
+        var k = KEYS[kind] && KEYS[kind].key;
+        if (!k || !answers) return null;
+        var s = 0;
+        for (var i = 0; i < k.length; i++) if (answers[i] === k[i]) s++;
+        return { score: s, max: k.length };
+      }
+      function fmtTime(t) { var d = new Date(t); return isNaN(d) ? '' : d.toLocaleString('en-GB', { weekday: 'short', hour: '2-digit', minute: '2-digit' }); }
+
+      function table(el, head, body) {
+        el.innerHTML = '<thead><tr>' + head.map(function (h) { return '<th>' + esc(h) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+          (body.length ? body.map(function (r) { return '<tr>' + r.join('') + '</tr>'; }).join('') : '<tr><td colspan="' + head.length + '" class="muted">Nothing yet.</td></tr>') +
+          '</tbody>';
+        // click a header to sort by that column
+        Array.prototype.forEach.call(el.querySelectorAll('th'), function (th, ci) {
+          th.addEventListener('click', function () {
+            var tb = el.tBodies[0], trs = Array.prototype.slice.call(tb.rows);
+            var dir = th.dataset.dir === 'asc' ? -1 : 1; th.dataset.dir = dir === 1 ? 'asc' : 'desc';
+            trs.sort(function (a, b) {
+              var x = a.cells[ci] ? a.cells[ci].dataset.v || a.cells[ci].textContent : '', y = b.cells[ci] ? b.cells[ci].dataset.v || b.cells[ci].textContent : '';
+              var nx = parseFloat(x), ny = parseFloat(y);
+              if (!isNaN(nx) && !isNaN(ny)) return (nx - ny) * dir;
+              return x.localeCompare(y) * dir;
+            });
+            trs.forEach(function (r) { tb.appendChild(r); });
+          });
+        });
+      }
+      function td(v, cls, sortVal) { return '<td' + (cls ? ' class="' + cls + '"' : '') + (sortVal != null ? ' data-v="' + esc(sortVal) + '"' : '') + '>' + v + '</td>'; }
+
+      function render() {
+        // ---- tests
+        var people = {};
+        rows.filter(function (r) { return /^(pretest|posttest|exam)$/.test(r.kind); }).forEach(function (r) {
+          var key = norm(r.name); if (!key) return;
+          var p = people[key] || (people[key] = { name: r.name.trim() });
+          var prev = p[r.kind];
+          if (!prev || r.created_at > prev.created_at) p[r.kind] = r;
+        });
+        var cell = function (r, kind) {
+          if (!r) return td('—', 'num muted', -1);
+          var g = grade(kind, r.answers) || { score: r.score, max: r.max };
+          var flag = (r.score != null && g.score !== r.score) ? ' <span class="err" title="The score the browser sent (' + r.score + ') does not match the re-graded score">!</span>' : '';
+          return td(g.score + ' / ' + g.max + flag, 'num', g.score);
+        };
+        var list = Object.keys(people).sort().map(function (k) { return people[k]; });
+        var sum = { pre: [], post: [], exam: [] };
+        table($('t-tests'), ['Name', 'Pre-test', 'Post-test', 'Change', 'Exam', 'Last seen'], list.map(function (p) {
+          var gp = p.pretest && (grade('pretest', p.pretest.answers) || p.pretest);
+          var gq = p.posttest && (grade('posttest', p.posttest.answers) || p.posttest);
+          var ge = p.exam && (grade('exam', p.exam.answers) || p.exam);
+          if (gp) sum.pre.push(gp.score); if (gq) sum.post.push(gq.score); if (ge) sum.exam.push(ge.score);
+          var d = gp && gq ? gq.score - gp.score : null;
+          var last = [p.pretest, p.posttest, p.exam].filter(Boolean).map(function (r) { return r.created_at; }).sort().pop();
+          return [td(esc(p.name)), cell(p.pretest, 'pretest'), cell(p.posttest, 'posttest'),
+                  td(d == null ? '—' : (d >= 0 ? '+' : '') + d, 'num ' + (d > 0 ? 'up' : d < 0 ? 'down' : ''), d == null ? -999 : d),
+                  cell(p.exam, 'exam'), td(fmtTime(last), 'num', last)];
+        }));
+        var avg = function (a) { return a.length ? (a.reduce(function (x, y) { return x + y; }, 0) / a.length).toFixed(1) : '—'; };
+        $('stats').innerHTML = [
+          ['Students', list.length], ['Pre-test avg', avg(sum.pre) + ' (' + sum.pre.length + ')'],
+          ['Post-test avg', avg(sum.post) + ' (' + sum.post.length + ')'], ['Exam avg', avg(sum.exam) + ' (' + sum.exam.length + ')'],
+          ['Rows', rows.length]
+        ].map(function (s) { return '<div class="stat"><span class="small muted">' + s[0] + '</span><b>' + s[1] + '</b></div>'; }).join('');
+
+        // ---- teams (latest version per team name)
+        var teams = {};
+        rows.filter(function (r) { return r.kind === 'project-team'; }).forEach(function (r) {
+          var k = norm(r.team); if (!teams[k] || r.created_at > teams[k].created_at) teams[k] = r;
+        });
+        table($('t-teams'), ['Team', 'Members', 'Dataset', 'Task', 'Classes', 'Model plan', 'Repo', 'Sent'],
+          Object.keys(teams).sort().map(function (k) {
+            var r = teams[k], d = r.payload || {};
+            var link = function (u) { return /^https?:\/\//.test(u || '') ? '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(u.replace(/^https?:\/\/(www\.)?/, '')) + '</a>' : esc(u); };
+            return [td('<strong>' + esc(r.team) + '</strong>'), td(esc(r.name)), td(link(d.data)), td(esc(d.task)), td(esc(d.classes)), td(esc(d.model)), td(link(d.repo)), td(fmtTime(r.created_at), 'num', r.created_at)];
+          }));
+
+        // ---- activities
+        var acts = (window.ACTIVITIES || []), best = {};
+        rows.filter(function (r) { return r.kind === 'activity'; }).forEach(function (r) {
+          var t = (r.team || '').trim() || '(no team name)', k = norm(t);
+          var b = best[k] || (best[k] = { team: t, s: {} });
+          if (!b.s[r.item] || r.score > b.s[r.item]) b.s[r.item] = r.score;
+        });
+        table($('t-acts'), ['Team'].concat(acts.map(function (a) { return a.title; })).concat(['Total']),
+          Object.keys(best).sort().map(function (k) {
+            var b = best[k], tot = 0;
+            return [td('<strong>' + esc(b.team) + '</strong>')].concat(acts.map(function (a) {
+              var v = b.s[a.id]; if (v != null) tot += v;
+              return td(v == null ? '—' : v + ' / ' + a.max, 'num', v == null ? -1 : v);
+            })).concat([td('<strong>' + tot + '</strong>', 'num', tot)]);
+          }));
+      }
+
+      function csv() {
+        var cols = ['created_at', 'cohort', 'kind', 'item', 'name', 'team', 'score', 'max', 'regraded', 'answers', 'payload', 'device'];
+        var q = function (v) { v = v == null ? '' : (typeof v === 'object' ? JSON.stringify(v) : String(v)); return '"' + v.replace(/"/g, '""') + '"'; };
+        var lines = [cols.join(',')].concat(rows.map(function (r) {
+          var g = grade(r.kind, r.answers);
+          var o = Object.assign({}, r, { regraded: g ? g.score : '' });
+          return cols.map(function (c) { return q(o[c]); }).join(',');
+        }));
+        var blob = new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'cv-results-' + (cohortSel.value || 'all') + '.csv';
+        document.body.appendChild(a); a.click(); a.remove();
+      }
+      $('csv').addEventListener('click', csv);
+
+      $('login').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var pass = $('pass').value;
+        $('msg').textContent = 'Loading…'; $('msg').className = 'small';
+        fetch(Store.SB_URL + '/rest/v1/rpc/get_results', {
+          method: 'POST',
+          headers: { apikey: Store.SB_KEY, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ pass: pass, p_course: Store.COURSE, p_cohort: cohortSel.value })
+        }).then(function (res) {
+          return res.json().then(function (j) { return { ok: res.ok, j: j }; });
+        }).then(function (r) {
+          if (!r.ok) { $('msg').textContent = /password/.test(r.j && r.j.message) ? 'Wrong password.' : 'Error: ' + (r.j && r.j.message); $('msg').className = 'small err'; return; }
+          try { sessionStorage.setItem('cvd-results-pass', pass); } catch (e) {}
+          rows = r.j;
+          $('msg').textContent = 'Loaded ' + rows.length + ' rows · ' + new Date().toLocaleTimeString('en-GB');
+          $('out').hidden = false; $('csv').hidden = false;
+          render();
+        }, function () { $('msg').textContent = 'Could not reach the database. Check the internet.'; $('msg').className = 'small err'; });
+      });
+
+      if ($('pass').value) $('login').requestSubmit ? $('login').requestSubmit() : null;
+    })();
+  </script>
+</body>
+</html>

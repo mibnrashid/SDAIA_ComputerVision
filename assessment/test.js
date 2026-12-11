@@ -126,6 +126,25 @@
   $('t-submit').addEventListener('click', function () {
     state.submitted = true; save();
     result();
+    var r = Store.get(MODE, {});
+    Store.submit(MODE, { name: state.name, score: r.score, max: N, answers: answerString() });
+  });
+
+  /* Shows whether the result has reached the instructor yet. */
+  function syncLine() {
+    var p = document.getElementById('t-sync');
+    if (!p) {
+      p = document.createElement('p');
+      p.id = 't-sync'; p.className = 'small muted'; p.setAttribute('role', 'status');
+      $('t-who').parentNode.insertBefore(p, $('t-who').nextSibling);
+    }
+    return p;
+  }
+  Store.onSync(function (n) {
+    if (!state.submitted) return;
+    syncLine().textContent = n === 0
+      ? '✓ Sent to your instructor.'
+      : 'Saved on this device. It will be sent to your instructor automatically when the internet is back — keep this tab open or reopen the site later.';
   });
 
   /* ---- Result ---------------------------------------------- */

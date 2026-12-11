@@ -1,6 +1,6 @@
 # Computer Vision for Developers: course plan
 
-SDAIA Academy · Sun 22 – Tue 24 Nov 2026 · Instructor: Musa Ibn Rashid
+SDAIA Academy · Sun 13 – Tue 15 Dec 2026 · Instructor: Musa Ibn Rashid
 About 20 students, year 2–5 undergrads. Everything in English. Repo: `SDAIA_ComputerVision`.
 
 ## How to read this
@@ -70,7 +70,7 @@ Contracted hours are 9–3. [STRETCH] blocks are written in the deck as normal s
 
 ---
 
-## Day 1 · Sun 22 Nov · From pixels to features
+## Day 1 · Sun 13 Dec · From pixels to features
 
 **Deliverable tonight:**
 - Lab 1A finished.
@@ -95,7 +95,7 @@ Contracted hours are 9–3. [STRETCH] blocks are written in the deck as normal s
 
 None of this can be reached in the morning. ✓
 
-## Day 2 · Mon 23 Nov · Where is it, what shape is it, where is it going?
+## Day 2 · Mon 14 Dec · Where is it, what shape is it, where is it going?
 
 **Deliverable tonight:**
 - Lab 2A finished.
@@ -119,7 +119,7 @@ None of this can be reached in the morning. ✓
 - Floor: "a box is four numbers".
 - Ceiling: mAP by hand, U-Net skip logic, reading a real training run, ID switches.
 
-## Day 3 · Tue 24 Nov · Seeing beyond labels
+## Day 3 · Tue 15 Dec · Seeing beyond labels
 
 **Deliverable:** project presentations today. Labs 3A and 3B are finished at home after the course (portfolio).
 

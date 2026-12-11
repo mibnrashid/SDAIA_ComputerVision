@@ -70,7 +70,7 @@
 <div class="tablewrap"><table><thead><tr><th>Criterion</th><th>Points</th><th>Full marks looks like</th></tr></thead><tbody><tr><td>Dataset</td><td>10</td><td>Kaggle link, number of images and classes, one grid of sample images, a clean train / val / test split</td></tr><tr><td>Model and training</td><td>15</td><td>A Day 1 or Day 2 model that really trained; settings (epochs, learning rate, batch size) stated</td></tr><tr><td>Curves</td><td>10</td><td>Train and validation loss per epoch, and accuracy (or mAP) per epoch, with one sentence on what they show (still learning, overfitting, or flat)</td></tr><tr><td>Before vs after</td><td>15</td><td>Same test set, same metrics, one table: loss, accuracy, and precision / recall / F1 (or mAP for detection); a confusion matrix after training</td></tr><tr><td>Notebook and README</td><td>10</td><td>The notebook runs top to bottom in Colab; the README explains the project and how to run it</td></tr></tbody></table></div>
 <p><strong>Presentation (10):</strong> clarity 4 · showing the curves and the before/after table 3 · answers to questions 3. Five minutes, strict.</p>
 </div></section><section class="panel brief" id="deadlines"><div><h2>Deadlines</h2>
-<div class="tablewrap"><table><thead><tr><th>When</th><th>What</th></tr></thead><tbody><tr><td><strong>Day 1 night</strong> (Sun 22 Nov)</td><td>Team formed and Kaggle dataset chosen (form at the bottom of this page, then paste the exported text in the class group)</td></tr><tr><td><strong>Day 2 night</strong> (Mon 23 Nov)</td><td>GitHub repo exists with a README naming the dataset, and a notebook that loads the data</td></tr><tr><td><strong>Day 3 at 2:00</strong> (Tue 24 Nov)</td><td>Final notebook and README pushed; 5-minute presentation</td></tr></tbody></table></div>
+<div class="tablewrap"><table><thead><tr><th>When</th><th>What</th></tr></thead><tbody><tr><td><strong>Day 1 night</strong> (Sun 13 Dec)</td><td>Team formed and Kaggle dataset chosen (form at the bottom of this page, then press Send to Musa)</td></tr><tr><td><strong>Day 2 night</strong> (Mon 14 Dec)</td><td>GitHub repo exists with a README naming the dataset, and a notebook that loads the data</td></tr><tr><td><strong>Day 3 at 2:00</strong> (Tue 15 Dec)</td><td>Final notebook and README pushed; 5-minute presentation</td></tr></tbody></table></div>
 </div></section><section class="panel brief" id="getting-a-kaggle-dataset-into-colab"><div><h2>Getting a Kaggle dataset into Colab</h2>
 <p>Most public Kaggle datasets download with <code>kagglehub</code>, which is already installed in Colab:</p>
 <pre class="tree">import kagglehub
@@ -100,7 +100,7 @@ print(path)</pre>
     <section class="panel brief" id="team">
       <div>
         <h2>Team &amp; idea</h2>
-        <p>Fill this in on Day 1 night. It saves on this device as you type. Then press <strong>Export as text</strong> and paste the text in the class group so Musa has your team.</p>
+        <p>Fill this in on Day 1 night. It saves on this device as you type. When it is ready, press <strong>Send to Musa</strong>. You can change it and send again later (for example when the repo exists); Musa sees the latest version.</p>
         <form id="team-form" class="tform">
           <label>Team name <input type="text" name="team" maxlength="60"></label>
           <label>Member 1 (full name) <input type="text" name="m1" maxlength="80"></label>
@@ -117,7 +117,8 @@ print(path)</pre>
           <label class="wide">GitHub repo URL <input type="text" name="repo" maxlength="200" placeholder="https://github.com/…"></label>
         </form>
         <div class="rowline" style="margin-top:var(--s3)">
-          <button type="button" class="btn" id="export">Export as text</button>
+          <button type="button" class="btn" id="send">Send to Musa</button>
+          <button type="button" class="btn btn--ghost" id="export">Export as text</button>
           <button type="button" class="btn btn--ghost" id="copy">Copy</button>
           <button type="button" class="btn btn--ghost" id="clear">Clear form</button>
           <span class="small" id="status" aria-live="polite"></span>
@@ -177,6 +178,15 @@ print(path)</pre>
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(out.value).then(ok, function () { document.execCommand('copy'); ok(); });
         } else { document.execCommand('copy'); ok(); }
+      });
+      document.getElementById('send').addEventListener('click', function () {
+        var d = Store.get(KEY, {});
+        if (!d.team || !d.m1) { status.textContent = 'Add at least the team name and member 1 first.'; return; }
+        Store.submit('project-team', { team: d.team, name: [d.m1, d.m2, d.m3].filter(Boolean).join(', '), payload: d });
+        status.textContent = Store.pending() ? 'Saved. It will be sent when the internet is back.' : 'Sending…';
+      });
+      Store.onSync(function (n) {
+        if (n === 0 && /Sending|internet/.test(status.textContent)) status.textContent = '✓ Sent to Musa';
       });
       document.getElementById('clear').addEventListener('click', function () {
         if (window.confirm('Clear the team form on this device?')) { form.reset(); Store.remove(KEY); out.classList.add('hidden'); status.textContent = 'Cleared'; }

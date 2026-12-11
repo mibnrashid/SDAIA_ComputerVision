@@ -1,6 +1,6 @@
 # Slides — Day 2 · Where is it, what shape is it, where is it going?
 
-Computer Vision for Developers · SDAIA Academy · Mon 23 Nov 2026
+Computer Vision for Developers · SDAIA Academy · Mon 14 Dec 2026
 
 ## How to read this file
 Same format as `slides-day1.md`. One `###` = one slide. `Type`, `Screen`, `Notes`. `[STRETCH]` and `(cut first)` appear only in Notes. Footer: `SECTION LABEL · Day 2 · NN / TOTAL`.

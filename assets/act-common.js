@@ -70,6 +70,7 @@ var Act = (function () {
 
   function finish(score) {
     Store.saveScore(cfg.id, score, cfg.max, el.team ? el.team.value.trim() : '');
+    Store.submit('activity', { item: cfg.id, team: team(), score: score, max: cfg.max });
     showBest();
   }
 

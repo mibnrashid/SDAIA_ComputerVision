@@ -1,6 +1,6 @@
 # Project brief — Train a vision model on a Kaggle dataset
 
-Computer Vision for Developers · Musa Ibn Rashid · SDAIA Academy · 22–24 November 2026
+Computer Vision for Developers · Musa Ibn Rashid · SDAIA Academy · 13–15 December 2026
 
 Teams of 2–3. Each team hands in **one Colab notebook** in a **GitHub repo with a README**, and presents it on Day 3 at 2:00.
 
@@ -43,9 +43,9 @@ Every team member gets the same project mark.
 
 | When | What |
 |---|---|
-| **Day 1 night** (Sun 22 Nov) | Team formed and Kaggle dataset chosen (form at the bottom of this page, then paste the exported text in the class group) |
-| **Day 2 night** (Mon 23 Nov) | GitHub repo exists with a README naming the dataset, and a notebook that loads the data |
-| **Day 3 at 2:00** (Tue 24 Nov) | Final notebook and README pushed; 5-minute presentation |
+| **Day 1 night** (Sun 13 Dec) | Team formed and Kaggle dataset chosen (form at the bottom of this page, then press Send to Musa) |
+| **Day 2 night** (Mon 14 Dec) | GitHub repo exists with a README naming the dataset, and a notebook that loads the data |
+| **Day 3 at 2:00** (Tue 15 Dec) | Final notebook and README pushed; 5-minute presentation |
 
 ## Getting a Kaggle dataset into Colab
 
