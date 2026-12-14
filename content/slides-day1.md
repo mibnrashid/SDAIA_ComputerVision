@@ -558,8 +558,8 @@ Notes: Recall looks at a different slice: the top row, the 50 people who really 
 
 ### 1.99f · Precision vs recall
 Type: compare
-Screen: Precision · "When it says yes, is it right?" · denominator: everything the model flagged (TP + FP) · hurt by false alarms | Recall · "Did it find all the real ones?" · denominator: everything that is really positive (TP + FN) · hurt by misses · Same top (TP), different bottom: that is the whole difference
-Notes: The two formulas have the same number on top, the true positives. The only difference is what you divide by. Precision divides by what the model said: all its "yes" answers. Recall divides by the truth: all the real cases. A trick to remember it: Precision is about the Predictions, Recall is about the Real cases.
+Screen: Precision · "When it says yes, is it right?" · divide by everything the model flagged (TP + FP) · hurt by false alarms · use it when a false alarm is expensive · e.g. spam filter: a real job-offer email sent to spam is lost · e.g. face unlock: letting a stranger into your phone | Recall · "Did it find all the real ones?" · divide by everything that is really positive (TP + FN) · hurt by misses · use it when a miss is expensive · e.g. cancer screening: a sick patient sent home · e.g. airport scan: a weapon that gets through · Same top (TP), different bottom: that is the whole difference
+Notes: The two formulas have the same number on top, the true positives. The only difference is what you divide by. Precision divides by what the model said: all its "yes" answers. Recall divides by the truth: all the real cases. A trick to remember it: Precision is about the Predictions, Recall is about the Real cases. To choose, ask one question: which mistake hurts more? If a false alarm hurts more, like a spam filter hiding a real job offer, or face unlock opening your phone for a stranger, you care about precision. If a miss hurts more, like sending a cancer patient home, or a weapon passing airport security, you care about recall.
 
 ### 1.99g · And accuracy?
 Type: worked
