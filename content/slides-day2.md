@@ -324,6 +324,11 @@ Type: worked
 Screen: 7 × 7 grid · 2 boxes per cell × (x, y, w, h, confidence) = 10 numbers · + 20 class probabilities · = 30 numbers per cell · output tensor = 7 × 7 × 30
 Notes: The whole detection result is one tensor. That is why it is fast.
 
+### 2.57a · Decoding one cell — worked
+Type: worked
+Screen: Image 448 × 448, grid 7 × 7 → each cell is 64 pixels · The cell in row 3, column 4 predicts x = 0.5, y = 0.25 (inside the cell) · Centre = ((4 + 0.5) × 64, (3 + 0.25) × 64) = (288, 208) · It predicts w = 0.3, h = 0.6 of the image → 134 × 269 pixels · Score = box confidence 0.9 × class probability 0.8 = 0.72
+Notes: Rows and columns start counting at 0. The x and y are measured inside the cell, so the cell only has to say where in its own square the centre falls; w and h are fractions of the whole image. The final score combines "is there an object?" with "which class?". Every one of the 49 cells does this at the same time, then the confidence threshold and NMS clean up.
+
 ### 2.58 · YOLO's loss in plain words
 Type: cards
 Screen: Box error · how far off are the box positions and sizes? · Objectness error · was "there is an object here" right? · Class error · was the class right? · Total = weighted sum of the three
@@ -344,6 +349,11 @@ Type: compare
 Screen: Anchor-based · adjust pre-defined template boxes · many hand-tuned settings | Anchor-free · predict the object centre and its distances to the box edges directly · simpler, fewer settings
 Notes: Modern detectors are mostly anchor-free.
 
+### 2.61a · Anchor-free, drawn
+Type: diagram
+Screen: Pick a point inside the object · Predict four distances: left, top, right, bottom · The box is the point pushed out by those distances · No template boxes to design or tune · Used by YOLOv8 and most modern detectors
+Notes: Compare with the nine-anchor picture from Act 3. There, the network chose a template and adjusted it. Here, it simply measures from a point to each edge. Fewer settings, fewer ways to get the design wrong.
+
 ### 2.62 · DETR: detection as a set
 Type: diagram
 Screen: Image → CNN backbone → transformer → a fixed set of N "object queries" (e.g. 100 learned slots) → each query outputs one box + class (or "no object") · Matched one-to-one to the ground truth during training
@@ -353,6 +363,11 @@ Notes: Each query learns to claim one object. Because training forbids two queri
 Type: rule
 Screen: NMS cleans up duplicates after the fact. DETR is trained so duplicates are never produced — no anchors, no NMS, one clean set of boxes.
 Notes: Day 3 explains the transformer inside. For today: one prediction per object, by design.
+
+### 2.63a · How DETR avoids duplicates — worked
+Type: worked
+Screen: The image has 2 real objects: a cat and a dog · DETR always outputs 5 query answers (real models use about 100) · Training finds the best one-to-one pairing: query 2 ↔ cat, query 4 ↔ dog · Queries 1, 3 and 5 are trained to say "no object" · Query 3 also sat on the cat, but the cat was already taken → it learns to say "no object"
+Notes: This is the key difference from YOLO. YOLO lets several cells fire on the same cat and relies on NMS to delete the copies afterwards. DETR's training rule only allows one query per real object, so a second query on the same cat is punished as a mistake. After training, duplicates simply do not appear.
 
 ### 2.64 · RT-DETR: DETR made fast
 Type: cards
@@ -685,4 +700,4 @@ Screen: Theory exam at 9:00 · Seeing beyond labels · Transformers · CLIP · S
 Notes: Exam first thing, then models that understand words, then your presentations.
 
 ---
-Total slides: 127
+Total slides: 130

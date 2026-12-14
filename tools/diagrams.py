@@ -686,10 +686,30 @@ def d_cosine(sid):  # 3.36a: vectors a, b, c
     return svg(sid, b, vb='0 0 640 380', label='Cosine similarity compares direction, not length')
 
 
+def d_anchorfree(sid):  # 2.61a: centre point + four distances
+    b = ''
+    x1, y1, x2, y2 = 150, 70, 420, 320
+    px, py = 270, 180
+    b += f'<rect class="dg-box" x="{x1}" y="{y1}" width="{x2 - x1}" height="{y2 - y1}" fill-opacity="0.15"/>'
+    for (ax, ay, lx, ly, name, anc) in [(x1, py, (x1 + px) / 2, py - 10, 'l', 'middle'), (x2, py, (px + x2) / 2, py - 10, 'r', 'middle'),
+                                         (px, y1, px + 10, (y1 + py) / 2, 't', 'start'), (px, y2, px + 10, (py + y2) / 2, 'b', 'start')]:
+        b += f'<line class="dg-line dg-line--coral" x1="{px}" y1="{py}" x2="{ax}" y2="{ay}" stroke-width="3" marker-end="url(#AH)"/>'
+        b += t(lx, ly, name, 'dg-t', anc)
+    b += f'<circle class="dg-fill-teal" cx="{px}" cy="{py}" r="9"/>'
+    b += t(px + 75, y2 + 28, 'teal dot = a point inside the object', 'dg-s')
+    b += t(470, 120, 'the network predicts', 'dg-s', 'start')
+    b += t(470, 145, 'l, t, r, b', 'dg-t', 'start')
+    b += t(470, 170, 'for that point', 'dg-s', 'start')
+    b += t(470, 230, 'box = (x − l, y − t,', 'dg-s', 'start')
+    b += t(470, 250, '         x + r, y + b)', 'dg-s', 'start')
+    b += t(470, 290, 'no template boxes', 'dg-t', 'start')
+    return svg(sid, b, vb='0 0 640 380', label='Anchor-free: a point and its distances to the four box edges')
+
+
 CUSTOM = {
     '1.21': d_channels, '1.23': d_coords, '1.58': d_gradient, '1.101': d_confusion,
     '1.99b': d_bin_labels, '1.99c': d_bin_numbers, '1.99d': d_bin_precision, '1.99e': d_bin_recall,
-    '1.111': d_resnet, '2.45': d_fpn, '2.17': d_boxformats, '2.22a': d_iou_pair, '2.39a': d_anchors, '2.75a': d_apcurve, '2.20': d_iou, '2.47': d_nms, '2.56': d_grid, '2.73': d_prcurve, '2.93': d_unet,
+    '1.111': d_resnet, '2.45': d_fpn, '2.17': d_boxformats, '2.61a': d_anchorfree, '2.22a': d_iou_pair, '2.39a': d_anchors, '2.75a': d_apcurve, '2.20': d_iou, '2.47': d_nms, '2.56': d_grid, '2.73': d_prcurve, '2.93': d_unet,
     '2.95': d_maskrcnn, '2.108': d_linecount, '3.18': d_attention, '3.22a': d_vit_tokens, '3.36a': d_cosine, '3.38': d_backbone,
     '3.44': d_matrix, '3.45': d_space, '3.85': d_diffusion,
 }
