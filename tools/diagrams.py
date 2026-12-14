@@ -573,10 +573,79 @@ def d_nms(sid):  # 2.47: before and after NMS
     return svg(sid, b, vb='0 0 640 380', label='NMS keeps the best box and deletes its copies')
 
 
+def d_iou_pair(sid):  # 2.22a: both IoU worked examples drawn on a grid
+    u = 34  # one grid unit in px
+    b = ''
+    for k, (ox, B_, inter, label) in enumerate([
+            (40, (2, 2, 6, 6), (2, 2, 4, 4), 'Example 1 · IoU = 4 / 28 ≈ 0.14'),
+            (360, (1, 0, 5, 4), (1, 0, 4, 4), 'Example 2 · IoU = 12 / 20 = 0.60')]):
+        oy = 60
+        for i in range(7):
+            b += f'<line class="dg-grid" x1="{ox}" y1="{oy + i * u}" x2="{ox + 6 * u}" y2="{oy + i * u}"/>'
+            b += f'<line class="dg-grid" x1="{ox + i * u}" y1="{oy}" x2="{ox + i * u}" y2="{oy + 6 * u}"/>'
+        b += f'<rect class="dg-box" x="{ox}" y="{oy}" width="{4 * u}" height="{4 * u}" fill-opacity="0.15"/>'
+        x1, y1, x2, y2 = B_
+        b += f'<rect class="dg-box dg-box--warm" x="{ox + x1 * u}" y="{oy + y1 * u}" width="{(x2 - x1) * u}" height="{(y2 - y1) * u}" fill-opacity="0.4"/>'
+        i1, j1, i2, j2 = inter
+        b += f'<rect class="dg-fill-teal" x="{ox + i1 * u}" y="{oy + j1 * u}" width="{(i2 - i1) * u}" height="{(j2 - j1) * u}" opacity="0.85"/>'
+        b += t(ox + 3 * u, oy + 6 * u + 34, label, 'dg-t')
+        b += t(ox + 8, oy - 10, 'A', 'dg-t', 'start') + t(ox + x2 * u + 6, oy + y1 * u + 18, 'B', 'dg-t', 'start')
+    b += t(320, 30, 'teal = overlap · each square = 1 unit', 'dg-s')
+    return svg(sid, b, vb='0 0 640 380', label='The two IoU worked examples drawn to scale')
+
+
+def d_anchors(sid):  # 2.39a: 9 anchors at one feature-map position
+    b = ''
+    for i in range(9):
+        b += f'<line class="dg-grid" x1="{40 + i * 50}" y1="20" x2="{40 + i * 50}" y2="360"/>'
+    for i in range(8):
+        b += f'<line class="dg-grid" x1="40" y1="{20 + i * 50}" x2="440" y2="{20 + i * 50}"/>'
+    cx, cy = 240, 190
+    cls = ['dg-line--teal', 'dg-line--coral', 'dg-line']
+    for k, sc in enumerate([50, 95, 150]):
+        for r in (0.5, 1, 2):
+            w, h = sc * (r ** 0.5) * 1.0, sc / (r ** 0.5)
+            b += f'<rect class="dg-line {cls[k]}" x="{cx - w / 2}" y="{cy - h / 2}" width="{w}" height="{h}" fill="none" stroke-width="2.5"/>'
+    b += f'<circle class="dg-fill-ink" cx="{cx}" cy="{cy}" r="6"/>'
+    b += t(470, 70, 'one position on the', 'dg-s', 'start') + t(470, 90, 'feature-map grid', 'dg-s', 'start')
+    b += t(470, 150, 'small · 3 shapes', 'dg-t', 'start') + t(470, 190, 'medium · 3 shapes', 'dg-t', 'start') + t(470, 230, 'large · 3 shapes', 'dg-t', 'start')
+    b += '<rect class="dg-fill-teal" x="452" y="140" width="12" height="12"/>'
+    b += '<rect class="dg-fill-coral" x="452" y="180" width="12" height="12"/>'
+    b += '<rect class="dg-fill-ink" x="452" y="220" width="12" height="12"/>'
+    b += t(470, 290, 'each size comes in', 'dg-s', 'start') + t(470, 310, 'tall, square, wide', 'dg-s', 'start')
+    return svg(sid, b, vb='0 0 640 380', label='Nine anchor boxes centred on one position')
+
+
+def d_apcurve(sid):  # 2.75a: the PR points from the AP table, interpolated, area = AP
+    X0, Y0, W, H = 80, 330, 500, 280
+    px = lambda r: X0 + r * W
+    py = lambda p: Y0 - p * H
+    pts = [(0.2, 1.0), (0.4, 1.0), (0.4, 0.67), (0.6, 0.75), (0.6, 0.60), (0.8, 0.67), (0.8, 0.57), (0.8, 0.50)]
+    steps = [(0.0, 0.4, 1.0), (0.4, 0.6, 0.75), (0.6, 0.8, 0.67)]
+    b = ''
+    for r0, r1, p in steps:
+        b += f'<rect class="dg-fill-teal" opacity="0.25" x="{px(r0)}" y="{py(p)}" width="{(r1 - r0) * W}" height="{p * H}"/>'
+        b += t((px(r0) + px(r1)) / 2, py(p) + 26, f'{(r1 - r0):.1f} × {p:.2f}', 'dg-s')
+    d = 'M' + ' L'.join(f'{px(a)},{py(c)} {px(b2)},{py(c)}' for a, b2, c in steps)
+    b += f'<path class="dg-line dg-line--teal" stroke-width="4" fill="none" d="{d}"/>'
+    for r, p in pts:
+        b += f'<circle class="dg-fill-coral" cx="{px(r)}" cy="{py(p)}" r="6"/>'
+    b += f'<line class="dg-line" x1="{X0}" y1="{Y0}" x2="{X0 + W + 20}" y2="{Y0}" marker-end="url(#AH)"/>'
+    b += f'<line class="dg-line" x1="{X0}" y1="{Y0}" x2="{X0}" y2="{Y0 - H - 20}" marker-end="url(#AH)"/>'
+    for r in (0, 0.2, 0.4, 0.6, 0.8, 1.0):
+        b += t(px(r), Y0 + 22, f'{r:g}', 'dg-s')
+    for p in (0.5, 1.0):
+        b += t(X0 - 10, py(p) + 5, f'{p:g}', 'dg-s', 'end')
+    b += t(X0 + W, Y0 + 46, 'recall', 'dg-t', 'end') + t(X0, 22, 'precision', 'dg-t', 'start')
+    b += t(px(0.9), py(0.18), 'recall never', 'dg-s') + t(px(0.9), py(0.18) + 18, 'reached 1 → 0', 'dg-s')
+    b += t(px(0.7), 40, 'AP = shaded area ≈ 0.68', 'dg-t')
+    return svg(sid, b, vb='0 0 640 390', label='Precision-recall points, interpolated curve and AP area')
+
+
 CUSTOM = {
     '1.21': d_channels, '1.23': d_coords, '1.58': d_gradient, '1.101': d_confusion,
     '1.99b': d_bin_labels, '1.99c': d_bin_numbers, '1.99d': d_bin_precision, '1.99e': d_bin_recall,
-    '1.111': d_resnet, '2.45': d_fpn, '2.17': d_boxformats, '2.20': d_iou, '2.47': d_nms, '2.56': d_grid, '2.73': d_prcurve, '2.93': d_unet,
+    '1.111': d_resnet, '2.45': d_fpn, '2.17': d_boxformats, '2.22a': d_iou_pair, '2.39a': d_anchors, '2.75a': d_apcurve, '2.20': d_iou, '2.47': d_nms, '2.56': d_grid, '2.73': d_prcurve, '2.93': d_unet,
     '2.95': d_maskrcnn, '2.108': d_linecount, '3.18': d_attention, '3.38': d_backbone,
     '3.44': d_matrix, '3.45': d_space, '3.85': d_diffusion,
 }

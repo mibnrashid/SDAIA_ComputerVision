@@ -127,6 +127,11 @@ Type: worked
 Screen: A = (0, 0, 4, 4) · area 16 · B = (1, 0, 5, 4) · area 16 · Intersection = (1, 0, 4, 4) · area 12 · Union = 16 + 16 − 12 = 20 · IoU = 12 / 20 = 0.60
 Notes: Shifted by one unit out of four, IoU is 0.6. Identical boxes give 1.0.
 
+### 2.22a · Both examples, drawn
+Type: diagram
+Screen: Example 1: the boxes share only a 2 × 2 corner → IoU 0.14 · Example 2: B is shifted by one unit → IoU 0.60 · Same-size boxes, very different scores · On small objects, a shift of a few pixels changes IoU a lot
+Notes: Draw these on the board first and ask the room to guess the IoU before revealing it. Most people guess about 0.3 for the first one. The real answer, 0.14, shows how strict IoU is. That is why tiny objects are hard: being off by just a few pixels can drop a correct box below 0.5.
+
 ### 2.23 · What IoU values look like
 Type: cards
 Screen: 0.3 · loosely on the object · 0.5 · the classic "hit" threshold · 0.75 · tight · 0.9 · almost perfect
@@ -215,6 +220,11 @@ Notes: Instead of predicting boxes from nothing, the network adjusts templates. 
 Type: worked
 Screen: 3 scales (small, medium, large) × 3 aspect ratios (1:2, 1:1, 2:1) = 9 anchors per position · Feature map 40 × 30 → 1,200 positions × 9 ≈ 10,800 anchors · The RPN keeps the best few hundred
 Notes: Many anchors, few objects. That imbalance matters in training.
+
+### 2.39a · Nine anchors at one position
+Type: diagram
+Screen: Every position on the feature map gets the same 9 template boxes · 3 sizes × 3 shapes (tall, square, wide) · The RPN scores each one: "object or not?" · Then it nudges the best ones to fit the object exactly
+Notes: Picture this stamp of nine boxes repeated at every one of the 1,200 positions. A standing person fits the tall shape, a car fits the wide one, a face fits the small square. The network never draws a box from nothing; it picks a template and adjusts it.
 
 ### 2.40 · The two-stage pattern
 Type: diagram
@@ -393,6 +403,11 @@ Type: rule
 Screen: Raise the confidence threshold → fewer boxes → precision up, recall down. Lower it → more boxes → recall up, precision down.
 Notes: There is no single precision or recall for a detector, only one per threshold.
 
+### 2.72a · One detector, three thresholds
+Type: table
+Screen: Confidence threshold · Precision · Recall | 0.3 (show almost everything) · 0.52 · 0.77 | 0.5 · 0.72 · 0.64 | 0.7 (show only confident boxes) · 0.86 · 0.48
+Notes: These are real numbers from the Lab 2B model on a Colab T4. Same model, same images; only the threshold changed. Going from 0.3 to 0.7, precision climbs from 52% to 86% while recall falls from 77% to 48%. Ask the room: which row would you ship for a safety-helmet checker? For a photo-tagging app?
+
 ### 2.73 · The precision–recall curve
 Type: diagram
 Screen: Sort predictions by confidence · go down the list one by one · after each, compute precision and recall · plot recall on x, precision on y · A good detector stays high and to the right
@@ -413,6 +428,11 @@ Type: worked
 Screen: Interpolated precision at each recall = the best precision at that recall or higher · R 0 → 0.4: 1.00 · R 0.4 → 0.6: 0.75 · R 0.6 → 0.8: 0.67 · R 0.8 → 1.0: 0 (one object never found) · AP = 0.4×1.00 + 0.2×0.75 + 0.2×0.67 + 0.2×0 ≈ 0.68
 Notes: AP is the area under the cleaned-up curve. The last term is zero because recall never reached 1: one object was missed entirely.
 
+### 2.75a · AP by hand — the curve
+Type: diagram
+Screen: Coral dots = the 8 rows of the table · Teal line = at each recall, the best precision at that recall or higher · Shaded area = AP ≈ 0.68 · The empty strip on the right = the one object we never found
+Notes: This is the same calculation as the last two slides, drawn. Each shaded block is a width times a height: 0.4 × 1.00, then 0.2 × 0.75, then 0.2 × 0.67. Add them up and you get 0.68. A perfect detector would shade the whole square and score 1.0.
+
 ### 2.77 · From AP to mAP
 Type: definition
 Screen: mAP (mean Average Precision) — compute AP separately for each class, then take the mean. One number for the whole detector.
@@ -420,7 +440,7 @@ Notes: A detector great at cars and terrible at bicycles can still have a decent
 
 ### 2.78 · mAP@0.5 vs mAP@0.5:0.95
 Type: compare
-Screen: mAP@0.5 · a hit needs IoU ≥ 0.5 · forgiving | mAP@0.5:0.95 · average of mAP at IoU 0.5, 0.55, … 0.95 · rewards tight boxes · the COCO standard · always lower
+Screen: mAP@0.5 · a hit needs IoU ≥ 0.5 · forgiving | mAP@0.5:0.95 · average of mAP at IoU 0.5, 0.55, … 0.95 · rewards tight boxes · the COCO standard · always lower · Our Lab 2B model: 0.63 at IoU 0.5, but only 0.36 averaged over 0.5–0.95
 Notes: When comparing models, make sure both use the same definition.
 
 ### 2.79 · Speed is a metric too
@@ -484,8 +504,8 @@ Notes: The decoder must learn how to grow the map back.
 
 ### 2.90 · Upsampling options
 Type: cards
-Screen: Nearest / bilinear · copy or average · no learning · Unpooling · put values back in place · Max unpooling · remember where the max came from · Transposed convolution · learned upsampling
-Notes: Transposed convolution lets the network learn how to upsample.
+Screen: Nearest neighbour · copy each value into a 2 × 2 block · blocky, no learning · Bilinear · blend neighbouring values smoothly · smooth, no learning · Max unpooling · put each value back where the max came from, zeros elsewhere · Transposed convolution · the network learns how to upsample
+Notes: The first three are fixed rules. Only transposed convolution has weights, so it is the only one that can learn to sharpen edges. Max unpooling needs the encoder to remember where each maximum came from, which is a small cousin of the U-Net skip idea.
 
 ### 2.91 · Transposed convolution — worked
 Type: worked
@@ -521,6 +541,11 @@ Notes: Same backbone, different heads. That is the pattern of modern vision.
 Type: compare
 Screen: Pixel accuracy · misleading — 95% background gives 95% for doing nothing | Mask IoU · overlap of predicted and true masks | Dice = 2|A ∩ B| / (|A| + |B|) · common in medical imaging
 Notes: Accuracy lies again, for the same imbalance reason as Day 1.
+
+### 2.97a · Mask IoU and Dice — worked
+Type: worked
+Screen: True mask: 100 pixels · Predicted mask: 80 pixels · Overlap: 60 pixels · Mask IoU = 60 ÷ (100 + 80 − 60) = 60 ÷ 120 = 0.50 · Dice = 2 × 60 ÷ (100 + 80) = 120 ÷ 180 ≈ 0.67 · Same masks, two scores: Dice is always the higher of the two
+Notes: Mask IoU is the same IoU you know from boxes, just counted in pixels. Dice counts the overlap twice, so it always comes out higher. That is why you must never compare a Dice score from one paper with an IoU score from another.
 
 ### 2.98 · Choosing boxes or masks
 Type: table
@@ -558,13 +583,18 @@ Notes: Detect, predict, match, update. Four verbs.
 
 ### 2.104 · Predict: a motion model
 Type: definition
-Screen: Motion model — a guess of where each tracked object will be in the next frame, based on its recent speed and direction. The Kalman filter is the classic way to do this.
+Screen: Motion model — a guess of where each tracked object will be in the next frame, based on its recent speed and direction. · Example: a car at x = 100 in frame 10 and x = 110 in frame 11 → predict x = 120 in frame 12 · The Kalman filter is the classic way to do this, and it also says how sure the guess is
 Notes: If a car moved 10 pixels right each frame, expect it 10 pixels further right now.
 
 ### 2.105 · Match: who is who?
 Type: cards
 Screen: Compute IoU between predicted track boxes and new detections · High IoU = probably the same object · Assign pairs so the total overlap is best (Hungarian algorithm) · Optionally compare appearance too
 Notes: IoU comes back. Matching is just IoU plus a fair assignment.
+
+### 2.105a · Matching — worked
+Type: worked
+Screen: Two existing tracks, three new detections in this frame · IoU(T1, D1) = 0.80, IoU(T1, D2) = 0.10 · IoU(T2, D1) = 0.30, IoU(T2, D2) = 0.70 · Best pairing: T1 ↔ D1 and T2 ↔ D2 (total 0.80 + 0.70 = 1.50) · D3 matches no track → start new track #3 · A track with no match for a while → retired
+Notes: The tracker never asks "is this the same car?" directly. It compares where each track should be now with where the detector found boxes, and picks the pairing with the most overlap overall. A detection left over is a new object entering the scene; a track left over is an object that left or got hidden.
 
 ### 2.106 · Tracking failures
 Type: cards
@@ -655,4 +685,4 @@ Screen: Theory exam at 9:00 · Seeing beyond labels · Transformers · CLIP · S
 Notes: Exam first thing, then models that understand words, then your presentations.
 
 ---
-Total slides: 121
+Total slides: 127
