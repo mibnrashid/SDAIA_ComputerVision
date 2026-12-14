@@ -517,10 +517,66 @@ def d_bin_recall(sid):
     return _binary(sid, 'recall')
 
 
+def d_boxformats(sid):  # 2.17: one box, three ways to write it
+    b = '<rect class="dg-grid" x="30" y="40" width="380" height="300"/>'
+    b += '<circle class="dg-fill-ink" cx="30" cy="40" r="5"/>' + t(36, 30, '(0, 0)', 'dg-s', 'start')
+    b += t(220, 30, 'x →', 'dg-s') + t(18, 200, 'y', 'dg-s', 'end') + t(18, 216, '↓', 'dg-s', 'end')
+    x1, y1, x2, y2 = 110, 110, 310, 270
+    b += f'<rect class="dg-box" x="{x1}" y="{y1}" width="{x2 - x1}" height="{y2 - y1}" fill-opacity="0.35"/>'
+    b += f'<circle class="dg-fill-coral" cx="{x1}" cy="{y1}" r="7"/>' + t(x1 - 6, y1 - 12, '(x_min, y_min)', 'dg-t', 'start')
+    b += f'<circle class="dg-fill-coral" cx="{x2}" cy="{y2}" r="7"/>' + t(x2 + 4, y2 + 26, '(x_max, y_max)', 'dg-t', 'end')
+    cx, cy = (x1 + x2) / 2, (y1 + y2) / 2
+    b += f'<circle class="dg-fill-teal" cx="{cx}" cy="{cy}" r="7"/>' + t(cx, cy - 14, '(cx, cy)', 'dg-t')
+    b += f'<line class="dg-line dg-line--teal" x1="{x1}" y1="{y2 + 40}" x2="{x2}" y2="{y2 + 40}" marker-end="url(#AH)" marker-start="url(#AH)"/>'
+    b += t(cx, y2 + 62, 'w = x_max − x_min', 'dg-s')
+    b += f'<line class="dg-line dg-line--teal" x1="{x2 + 30}" y1="{y1}" x2="{x2 + 30}" y2="{y2}" marker-end="url(#AH)" marker-start="url(#AH)"/>'
+    b += (f'<text class="dg-s" x="{x2 + 50}" y="{cy}" text-anchor="middle" '
+          f'transform="rotate(90 {x2 + 50} {cy})">h = y_max − y_min</text>')
+    return svg(sid, b, vb='0 0 440 380', label='One box with corners, centre, width and height')
+
+
+def d_iou(sid):  # 2.20: overlap divided by total area
+    b = ''
+    # left: two boxes
+    b += '<rect class="dg-box" x="30" y="90" width="170" height="150" fill-opacity="0.15"/>'
+    b += '<rect class="dg-box dg-box--warm" x="110" y="150" width="170" height="150" fill-opacity="0.5"/>'
+    b += '<rect class="dg-fill-teal" x="110" y="150" width="90" height="90" opacity="0.85"/>'
+    b += t(60, 80, 'A', 'dg-t') + t(270, 320, 'B', 'dg-t')
+    b += t(155, 200, 'overlap', 'dg-t dg-t--light')
+    # right: the fraction
+    fx = 460
+    b += t(fx - 120, 205, 'IoU =', 'dg-t')
+    # numerator: the overlap only; denominator: the union (overlap counted once)
+    b += '<rect class="dg-grid" x="420" y="70" width="70" height="60"/><rect class="dg-grid" x="450" y="100" width="70" height="60"/>'
+    b += '<rect class="dg-fill-teal" x="450" y="100" width="40" height="30" opacity="0.85"/>'
+    b += t(fx + 10, 182, 'overlap', 'dg-s')
+    b += f'<line class="dg-line" x1="{fx - 90}" y1="198" x2="{fx + 110}" y2="198" stroke-width="3"/>'
+    b += '<path class="dg-fill-teal" opacity="0.55" d="M420,230 H490 V260 H520 V320 H450 V290 H420 Z"/>'
+    b += t(fx, 360, 'everything A and B cover together', 'dg-s')
+    b += t(fx, 384, '(count the overlap once)', 'dg-s')
+    return svg(sid, b, vb='0 0 640 400', label='IoU: overlap area divided by union area')
+
+
+def d_nms(sid):  # 2.47: before and after NMS
+    b = t(150, 40, 'before NMS: 4 boxes on one car', 'dg-s') + t(500, 40, 'after NMS: 1 box', 'dg-s')
+    car = '<rect class="dg-fill-muted" x="{x}" y="160" width="190" height="80" rx="18"/>' \
+          '<circle class="dg-fill-ink" cx="{w1}" cy="242" r="16"/><circle class="dg-fill-ink" cx="{w2}" cy="242" r="16"/>'
+    b += car.format(x=55, w1=95, w2=205) + car.format(x=405, w1=445, w2=555)
+    for dx, dy, dw, dh, sc, cls in [(0, 0, 0, 0, '0.95', 'dg-line--teal'), (-14, -10, 22, 16, '0.90', 'dg-line--coral'),
+                                    (10, 8, -8, -6, '0.82', 'dg-line--coral'), (-6, 14, 30, -4, '0.70', 'dg-line--coral')]:
+        x, y, w, h = 45 + dx, 130 + dy, 210 + dw, 130 + dh
+        b += f'<rect class="dg-line {cls}" x="{x}" y="{y}" width="{w}" height="{h}" stroke-width="2.5"/>'
+    b += t(50, 120, '0.95', 'dg-t', 'start') + t(286, 124, '0.90', 'dg-s', 'start') + t(286, 146, '0.82', 'dg-s', 'start') + t(270, 300, '0.70', 'dg-s', 'start')
+    b += '<rect class="dg-line dg-line--teal" x="395" y="130" width="210" height="130" stroke-width="3"/>' + t(400, 120, '0.95', 'dg-t', 'start')
+    b += '<line class="dg-line" x1="300" y1="200" x2="380" y2="200" marker-end="url(#AH)" stroke-width="3"/>'
+    b += t(320, 350, 'the three coral boxes overlap the best box by more than the threshold → deleted', 'dg-s')
+    return svg(sid, b, vb='0 0 640 380', label='NMS keeps the best box and deletes its copies')
+
+
 CUSTOM = {
     '1.21': d_channels, '1.23': d_coords, '1.58': d_gradient, '1.101': d_confusion,
     '1.99b': d_bin_labels, '1.99c': d_bin_numbers, '1.99d': d_bin_precision, '1.99e': d_bin_recall,
-    '1.111': d_resnet, '2.45': d_fpn, '2.56': d_grid, '2.73': d_prcurve, '2.93': d_unet,
+    '1.111': d_resnet, '2.45': d_fpn, '2.17': d_boxformats, '2.20': d_iou, '2.47': d_nms, '2.56': d_grid, '2.73': d_prcurve, '2.93': d_unet,
     '2.95': d_maskrcnn, '2.108': d_linecount, '3.18': d_attention, '3.38': d_backbone,
     '3.44': d_matrix, '3.45': d_space, '3.85': d_diffusion,
 }

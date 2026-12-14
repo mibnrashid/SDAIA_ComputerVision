@@ -98,8 +98,8 @@ Screen: Bounding box — the smallest axis-aligned rectangle that contains an ob
 Notes: Axis-aligned means the sides are horizontal and vertical. Rotated boxes exist for aerial images; we skip them.
 
 ### 2.17 · Three box formats
-Type: table
-Screen: xyxy · (x_min, y_min, x_max, y_max) · torchvision, Pascal VOC | xywh · (x_min, y_min, width, height) · COCO | cxcywh · (x_centre, y_centre, width, height) · YOLO, DETR — often normalised to 0–1
+Type: diagram
+Screen: xyxy — the two corners (x_min, y_min, x_max, y_max) — torchvision, Pascal VOC · xywh — top-left corner + size (x_min, y_min, w, h) — COCO · cxcywh — centre + size (cx, cy, w, h) — YOLO, DETR, often normalised to 0–1 · Same box, same four numbers' worth of information
 Notes: Same box, three ways of writing it. Mixing them up is silent — the box just lands in the wrong place.
 
 ### 2.18 · Converting formats — worked
@@ -113,8 +113,8 @@ Screen: Normalised · values 0–1 · independent of image size | Pixels · valu
 Notes: If all your boxes are crammed into the top-left corner, you forgot to multiply by the image size.
 
 ### 2.20 · Comparing two boxes: IoU
-Type: definition
-Screen: IoU (Intersection over Union) — the area where two boxes overlap divided by the area they cover together. 0 = no overlap · 1 = identical.
+Type: diagram
+Screen: IoU (Intersection over Union) = overlap area ÷ total area the two boxes cover together · 0 = no overlap at all · 1 = the same box · Detection uses it to decide whether a prediction hit the real object
 Notes: IoU is how detection decides whether a prediction "hit" the real object.
 
 ### 2.21 · IoU — worked example 1
@@ -183,7 +183,7 @@ Notes: R stands for regions. It was a big accuracy jump over hand-crafted featur
 
 ### 2.33 · R-CNN's problem
 Type: cards
-Screen: 2,000 CNN passes per image · about 47 seconds per image · Overlapping regions recompute the same features again and again · Three separate training stages
+Screen: 2,000 CNN passes · one full CNN run for every proposal · 47 seconds per image · far too slow for any video · Repeated work · overlapping regions recompute the same features · Three training stages · the CNN, the classifier and the box refiner are trained separately
 Notes: Forty-seven seconds per image is not usable for video. Where is the waste?
 
 ### 2.34 · Fast R-CNN: compute features once
@@ -238,7 +238,7 @@ Notes: Small objects and duplicate boxes. Both cause most real-world failures.
 ### 2.43 · The scale problem
 Type: rule
 Screen: A person close to the camera is 400 pixels tall. A person far away is 20 pixels tall. Same class, 20× size difference.
-Notes: Deep layers have a big receptive field — good for big objects, terrible for tiny ones.
+Notes: A typical backbone shrinks the image 32 times by its last layer. A 400-pixel person still covers about 12 cells there, but a 20-pixel person covers less than one cell: it has almost disappeared. Deep layers are great for big objects and terrible for tiny ones.
 
 ### 2.44 · Fix 1: the image pyramid
 Type: compare
@@ -256,8 +256,8 @@ Screen: A detector usually fires several overlapping boxes on the same object �
 Notes: Show a photo with five boxes stacked on one car.
 
 ### 2.47 · Non-Maximum Suppression (NMS)
-Type: definition
-Screen: NMS — keep the highest-confidence box, delete every other box that overlaps it by more than an IoU threshold, then repeat with the next highest remaining box.
+Type: diagram
+Screen: 1. Keep the box with the highest score · 2. Delete every other box that overlaps it by more than the IoU threshold · 3. Repeat with the highest box still left · Keep the best, remove its copies, repeat
 Notes: Keep the best, remove its copies, repeat.
 
 ### 2.48 · NMS step by step
@@ -277,7 +277,7 @@ Notes: They do completely different jobs. Many bug reports are someone changing 
 
 ### 2.51 · Where NMS fails: crowds
 Type: cards
-Screen: Two people standing close have high-IoU boxes · NMS keeps one, deletes the other · Crowd counting undercounts · Fixes: Soft-NMS (lower the score instead of deleting) · or detectors with no NMS at all (Act 5)
+Screen: The problem · two people standing close get boxes with high IoU · What NMS does · keeps one box and deletes the other as a "duplicate" · The result · crowd counts come out too low · Fix 1: Soft-NMS · lower the overlapping box's score instead of deleting it · Fix 2: no NMS · detectors like DETR that never make duplicates (Act 5)
 Notes: This failure is why NMS-free detectors are such a big deal.
 
 ### 2.52 · Be NMS
@@ -336,7 +336,7 @@ Notes: Modern detectors are mostly anchor-free.
 
 ### 2.62 · DETR: detection as a set
 Type: diagram
-Screen: Image → CNN backbone → transformer → a fixed set of N "object queries" → each query outputs one box + class (or "no object") · Matched one-to-one to the ground truth during training
+Screen: Image → CNN backbone → transformer → a fixed set of N "object queries" (e.g. 100 learned slots) → each query outputs one box + class (or "no object") · Matched one-to-one to the ground truth during training
 Notes: Each query learns to claim one object. Because training forbids two queries claiming the same object, duplicates never form.
 
 ### 2.63 · Why DETR needs no NMS
@@ -369,23 +369,23 @@ Screen: 06 · How good is the detector? · "It looks good on my photos" is not e
 Notes: This act is the most heavily tested on the exam. Go slowly.
 
 ### 2.68 · When is a prediction correct?
-Type: cards
-Screen: A prediction is a True Positive (TP) if · its IoU with a ground-truth box ≥ threshold (e.g. 0.5) · AND its class is correct · AND that ground truth was not already matched
+Type: definition
+Screen: True positive (TP) — a predicted box counts as correct only if all three are true: · 1. It overlaps a real object with IoU ≥ the threshold (e.g. 0.5) · 2. Its class is the right class · 3. That real object was not already claimed by a higher-scoring box
 Notes: All three conditions. The third one stops two predictions both counting for the same object.
 
 ### 2.69 · TP, FP, FN for detection
 Type: table
-Screen: True Positive · a correct box on a real object | False Positive · a box on nothing, wrong class, or a duplicate | False Negative · a real object with no matching box | (True negatives are not counted — there are infinite empty boxes)
+Screen: True Positive · a correct box on a real object | False Positive · a box on nothing, wrong class, or a duplicate | False Negative · a real object with no matching box | True Negative · not counted: every empty spot in the image would be one, so there are endlessly many
 Notes: Detection has no true negatives. That is why we use precision and recall, not accuracy.
 
 ### 2.70 · Precision and recall for detection
 Type: compare
-Screen: Precision = TP / (TP + FP) · "of the boxes I drew, how many were right?" | Recall = TP / (TP + FN) · "of the real objects, how many did I find?"
-Notes: Same definitions as Day 1, applied to boxes.
+Screen: Precision = TP / (TP + FP) · "of the boxes I drew, how many were right?" · e.g. 8 of 12 boxes hit a car → 67% | Recall = TP / (TP + FN) · "of the real objects, how many did I find?" · e.g. 8 of 10 cars found → 80% · Example: the photo has 10 real cars, the model draws 12 boxes, 8 of them land on a car
+Notes: Same definitions as Day 1, applied to boxes. In the example: TP = 8, the 4 extra boxes are FP, and the 2 cars nobody boxed are FN. Precision 8 ÷ 12, recall 8 ÷ 10.
 
 ### 2.71 · Which one matters more?
 Type: compare
-Screen: Airport weapon screening · missing one is a disaster → prioritise recall | Spam-like alerts to a busy operator · false alarms get ignored → prioritise precision
+Screen: Airport weapon screening · missing one weapon is a disaster → prioritise recall | CCTV alerts to one security guard · 200 false alarms a night and the guard stops looking → prioritise precision
 Notes: The business decides which error is worse. Threshold Tycoon is exactly this.
 
 ### 2.72 · Confidence changes everything
@@ -405,7 +405,7 @@ Notes: We already decided which are TP and which are FP using IoU ≥ 0.5. Now w
 
 ### 2.75 · AP by hand — the table
 Type: table
-Screen: 1 TP · P 1/1 = 1.00 · R 1/5 = 0.2 | 2 TP · 2/2 = 1.00 · 0.4 | 3 FP · 2/3 = 0.67 · 0.4 | 4 TP · 3/4 = 0.75 · 0.6 | 5 FP · 3/5 = 0.60 · 0.6 | 6 TP · 4/6 = 0.67 · 0.8 | 7 FP · 4/7 = 0.57 · 0.8 | 8 FP · 4/8 = 0.50 · 0.8
+Screen: Box (by confidence) · Precision = TP so far ÷ boxes so far · Recall = TP so far ÷ 5 | 1 TP · 1/1 = 1.00 · 1/5 = 0.2 | 2 TP · 2/2 = 1.00 · 0.4 | 3 FP · 2/3 = 0.67 · 0.4 | 4 TP · 3/4 = 0.75 · 0.6 | 5 FP · 3/5 = 0.60 · 0.6 | 6 TP · 4/6 = 0.67 · 0.8 | 7 FP · 4/7 = 0.57 · 0.8 | 8 FP · 4/8 = 0.50 · 0.8
 Notes: Precision counts TPs so far divided by predictions so far. Recall counts TPs so far divided by 5. Recall never goes down.
 
 ### 2.76 · AP by hand — the area
@@ -514,7 +514,7 @@ Notes: Detect first, then segment inside each box. Lab 2A runs it.
 
 ### 2.96 · Panoptic and keypoints
 Type: cards
-Screen: Panoptic · every pixel gets a class and, for things, an instance ID · Keypoint R-CNN · Mask R-CNN's idea, predicting joints instead of masks · Pose = keypoints + their connections
+Screen: Panoptic · every pixel gets a class and, for things, an instance ID · Keypoint R-CNN · the Mask R-CNN idea, but predicting joints instead of masks · Pose · keypoints plus the lines that connect them
 Notes: Same backbone, different heads. That is the pattern of modern vision.
 
 ### 2.97 · Segmentation metrics
@@ -582,8 +582,8 @@ Screen: Draw a virtual line across the road · When a tracked object's centre cr
 Notes: Lab 2B does exactly this with supervision's LineZone.
 
 ### 2.109 · Worked case: traffic analytics
-Type: cards
-Screen: Detect vehicles · track with ByteTrack · count per lane with lines · speed = pixels moved × metres per pixel × FPS · flag stopped vehicles
+Type: list
+Screen: Detect vehicles in every frame · Track them with ByteTrack so each car keeps one ID · Count per lane with one line per lane · Speed = pixels moved per frame × metres per pixel × frames per second · Flag vehicles that stay still too long
 Notes: This is a real product type. Many project teams pick it.
 
 ### 2.110 · Lab 2B — read the results
