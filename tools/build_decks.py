@@ -52,7 +52,7 @@ def parse(day):
             section = line[3:].strip()
             cur = None
         elif line.startswith('### '):
-            m = re.match(r'### (\d+\.\d+) · (.+)', line)
+            m = re.match(r'### (\d+\.\d+[a-z]?) · (.+)', line)   # 1.99a: an added slide keeps later numbers stable
             cur = {'id': m.group(1), 'title': m.group(2).strip(), 'section': section}
             slides.append(cur)
         elif cur is not None:

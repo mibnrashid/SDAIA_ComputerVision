@@ -463,8 +463,63 @@ def d_diffusion(sid):  # 3.85
     return svg(sid, b)
 
 
+def _binary(sid, mode):  # 1.99b–1.99e: binary confusion matrix (cancer screening)
+    x0, y0, cw, ch = 210, 92, 200, 118
+    cells = {
+        (0, 0): ('TP', 'caught it', 40, 'dg-box dg-box--alt'),
+        (0, 1): ('FN', 'missed it', 10, 'dg-box dg-box--warm'),
+        (1, 0): ('FP', 'false alarm', 20, 'dg-box dg-box--amber'),
+        (1, 1): ('TN', 'correct all-clear', 930, 'dg-box dg-box--alt'),
+    }
+    b = t(x0 + cw, y0 - 52, 'what the model says →', 'dg-s')
+    b += t(x0 + cw / 2, y0 - 16, 'says "cancer"', 'dg-t') + t(x0 + 1.5 * cw, y0 - 16, 'says "healthy"', 'dg-t')
+    b += t(x0 - 14, y0 + ch / 2 + 6, 'has cancer', 'dg-t', 'end')
+    b += t(x0 - 14, y0 + 1.5 * ch + 6, 'is healthy', 'dg-t', 'end')
+    b += (f'<text class="dg-s" x="{x0 - 160}" y="{y0 + ch}" text-anchor="middle" '
+          f'transform="rotate(-90 {x0 - 160} {y0 + ch})">the truth →</text>')
+    for (i, j), (code, meaning, n, box) in cells.items():
+        x, y = x0 + j * cw, y0 + i * ch
+        b += f'<rect class="{box}" x="{x}" y="{y}" width="{cw}" height="{ch}"/>'
+        if mode == 'labels':
+            b += t(x + cw / 2, y + ch / 2 - 4, code, 'dg-t')
+            b += t(x + cw / 2, y + ch / 2 + 22, meaning, 'dg-s')
+        else:
+            b += t(x + cw / 2, y + ch / 2 - 4, f'{code} = {n}', 'dg-t')
+            b += t(x + cw / 2, y + ch / 2 + 22, meaning, 'dg-s')
+    if mode == 'precision':
+        b += (f'<rect x="{x0 - 6}" y="{y0 - 40}" width="{cw + 12}" height="{2 * ch + 46}" rx="10" '
+              f'fill="none" class="dg-line dg-line--coral" stroke-width="4"/>')
+        b += t(x0 + cw / 2, y0 + 2 * ch + 34, 'precision = 40 ÷ (40 + 20)', 'dg-t')
+    elif mode == 'recall':
+        b += (f'<rect x="{x0 - 130}" y="{y0 - 6}" width="{2 * cw + 136}" height="{ch + 12}" rx="10" '
+              f'fill="none" class="dg-line dg-line--teal" stroke-width="4"/>')
+        b += t(x0 + cw, y0 + 2 * ch + 34, 'recall = 40 ÷ (40 + 10)', 'dg-t')
+    elif mode == 'numbers':
+        b += t(x0 + cw, y0 + 2 * ch + 34, '1,000 people · 40 + 10 + 20 + 930 = 1,000', 'dg-s')
+    else:
+        b += t(x0 + cw, y0 + 2 * ch + 34, 'True/False = was the model right? · Positive/Negative = what it said', 'dg-s')
+    return svg(sid, b, vb='0 0 640 400', label='Binary confusion matrix')
+
+
+def d_bin_labels(sid):
+    return _binary(sid, 'labels')
+
+
+def d_bin_numbers(sid):
+    return _binary(sid, 'numbers')
+
+
+def d_bin_precision(sid):
+    return _binary(sid, 'precision')
+
+
+def d_bin_recall(sid):
+    return _binary(sid, 'recall')
+
+
 CUSTOM = {
     '1.21': d_channels, '1.23': d_coords, '1.58': d_gradient, '1.101': d_confusion,
+    '1.99b': d_bin_labels, '1.99c': d_bin_numbers, '1.99d': d_bin_precision, '1.99e': d_bin_recall,
     '1.111': d_resnet, '2.45': d_fpn, '2.56': d_grid, '2.73': d_prcurve, '2.93': d_unet,
     '2.95': d_maskrcnn, '2.108': d_linecount, '3.18': d_attention, '3.38': d_backbone,
     '3.44': d_matrix, '3.45': d_space, '3.85': d_diffusion,

@@ -531,6 +531,61 @@ Type: cards
 Screen: Accuracy · correct ÷ total · Precision · of everything I called "sick", how many were sick? · Recall · of all the sick, how many did I find? · F1 · balance of precision and recall
 Notes: Precision is about false alarms, recall is about misses.
 
+### 1.99a · Four possible outcomes
+Type: cards
+Screen: True positive (TP) · model says cancer, patient has cancer · False positive (FP) · model says cancer, patient is healthy: a false alarm · False negative (FN) · model says healthy, patient has cancer: a miss · True negative (TN) · model says healthy, patient is healthy
+Notes: Take one patient and one yes/no question: does this person have cancer? There are only four things that can happen. Read the name in two halves. The second word, positive or negative, is what the model said. The first word, true or false, is whether the model was right. So a false positive means the model said "positive" and it was wrong: a false alarm. A false negative means the model said "negative" and it was wrong: a missed patient. Every metric on the next slides is built from these four counts.
+
+### 1.99b · The binary confusion matrix
+Type: diagram
+Screen: Rows = the truth · Columns = what the model said · Green diagonal = right answers · The other two boxes = the two kinds of mistake · FP = false alarm · FN = miss
+Notes: The confusion matrix just puts the four outcomes in a 2 × 2 table. Rows are the truth, columns are what the model said. The diagonal is where truth and prediction agree, so that is everything the model got right. The two off-diagonal boxes are the two different mistakes, and they are not equally bad: a false alarm costs a follow-up test, a miss can cost a life. That is exactly why one number is not enough.
+
+### 1.99c · Example: screening 1,000 people for cancer
+Type: diagram
+Screen: 1,000 people are screened · 50 really have cancer · The model flags 60 people as "cancer" · 40 of those 60 really have it · So TP = 40, FP = 20, FN = 10, TN = 930
+Notes: Let us fill the table with real numbers. 1,000 people, 50 of them really sick. The model flags 60. Of those 60, 40 really are sick, so TP is 40 and the other 20 flags are false alarms, FP 20. 50 sick people minus the 40 we caught leaves 10 sick people the model sent home: FN 10. Everyone else, 930 people, is healthy and was told healthy: TN 930. Check that the four boxes add up to 1,000. Keep this table on screen for the next three slides.
+
+### 1.99d · Precision: when the model says yes, can I trust it?
+Type: diagram
+Screen: Precision = TP ÷ (TP + FP) · Look only at the "says cancer" column · 40 ÷ (40 + 20) = 40 ÷ 60 ≈ 67% · 1 in 3 alarms is false · Low precision = too many false alarms
+Notes: Precision only looks at the people the model flagged, the left column. Out of those 60 flags, how many were real? 40. So precision is 40 out of 60, about 67%. Said as a sentence: when this model says "cancer", it is right two times out of three. Precision does not care at all about the people the model missed; they are not in this column. The thing that pulls precision down is false positives.
+
+### 1.99e · Recall: of all the real cases, how many did we find?
+Type: diagram
+Screen: Recall = TP ÷ (TP + FN) · Look only at the "has cancer" row · 40 ÷ (40 + 10) = 40 ÷ 50 = 80% · 1 in 5 sick people was missed · Low recall = too many misses
+Notes: Recall looks at a different slice: the top row, the 50 people who really have cancer. How many of them did the model find? 40. So recall is 40 out of 50, 80%. As a sentence: this model finds 4 out of every 5 sick people. Recall does not care about false alarms at all; healthy people are not in this row. The thing that pulls recall down is false negatives, the misses. Other names you will hear for recall: sensitivity, or true positive rate.
+
+### 1.99f · Precision vs recall
+Type: compare
+Screen: Precision · "When it says yes, is it right?" · denominator: everything the model flagged (TP + FP) · hurt by false alarms | Recall · "Did it find all the real ones?" · denominator: everything that is really positive (TP + FN) · hurt by misses · Same top (TP), different bottom: that is the whole difference
+Notes: The two formulas have the same number on top, the true positives. The only difference is what you divide by. Precision divides by what the model said: all its "yes" answers. Recall divides by the truth: all the real cases. A trick to remember it: Precision is about the Predictions, Recall is about the Real cases.
+
+### 1.99g · And accuracy?
+Type: worked
+Screen: Accuracy = (TP + TN) ÷ everyone · (40 + 930) ÷ 1,000 = 97% · Looks excellent, yet 10 people with cancer were sent home · 930 of the 970 right answers are healthy people who were easy to get right · Accuracy counts every right answer the same; precision and recall focus on the rare class you care about
+Notes: Accuracy is the one everyone knows: how many answers were right out of all of them. Here it is 97%, which sounds great. But almost all of those right answers are the 930 healthy people, which is the easy part. Precision and recall ignore the true negatives completely and only look at the cancer cases, which is the part we actually care about. The next slide shows the extreme version of this problem.
+
+### 1.99h · Example 2: two burglar alarms, one year
+Type: table
+Screen: Alarm · Rang · Real break-ins caught (out of 3) · Precision · Recall | Jumpy alarm: rings at cats, wind, everything · 30 times · 3 · 3 ÷ 30 = 10% · 3 ÷ 3 = 100% | Lazy alarm: rings only at a smashed window · 1 time · 1 · 1 ÷ 1 = 100% · 1 ÷ 3 = 33%
+Notes: Same idea in a different setting. A house has 3 real break-ins in a year. The jumpy alarm rings 30 times and catches all 3: perfect recall, but only 3 of its 30 rings were real, so precision is 10%, and after a month the neighbours stop listening. The lazy alarm rang once and it was real, perfect precision, but it missed 2 of the 3 break-ins, recall 33%. Neither alarm is good. Ask the room: which one would you rather have? There is no single right answer, and that is the point of the next slide.
+
+### 1.99i · Which mistake is worse?
+Type: table
+Screen: Cancer screening · a miss can cost a life · favour recall | Airport weapon scan · a missed weapon is a disaster · favour recall | Spam filter · a real email lost in spam is worse than one spam getting through · favour precision | Fraud alerts on your card · too many false blocks and customers leave · balance both
+Notes: You cannot choose between precision and recall with maths. You choose by asking: what does each mistake cost in the real world? For cancer and weapons, a miss is terrible, so we accept extra false alarms and push recall up. For a spam filter it is the opposite: losing your real job offer email is worse than seeing one spam message, so we want high precision. Tomorrow you will see that the confidence threshold is the knob that moves you between the two.
+
+### 1.99j · F1: one number that needs both
+Type: worked
+Screen: F1 = 2 × P × R ÷ (P + R) · Cancer model: 2 × 0.67 × 0.80 ÷ 1.47 ≈ 0.73 · Jumpy alarm: 2 × 0.10 × 1.00 ÷ 1.10 ≈ 0.18 · Lazy alarm: 2 × 1.00 × 0.33 ÷ 1.33 ≈ 0.50 · F1 is only high when precision and recall are both high
+Notes: Sometimes you need one number, for example to compare two models. F1 combines precision and recall, but not with a normal average. A normal average of the jumpy alarm would be 55%, which flatters a useless alarm. F1 drags the score towards the weaker of the two, so the jumpy alarm gets 0.18. That is why F1 is the usual single number for imbalanced problems.
+
+### 1.99k · Quick check: fraud detection
+Type: quiz
+Screen: The setup: a bank model checks 1,000 payments, 20 are really fraud; it flags 25, and 15 of those are fraud · Fill in TP, FP, FN and TN · What is the precision? · What is the recall? · What is the accuracy, and why does it look so good? · For fraud, which would you push up, and what does it cost?
+Notes: Read the setup aloud and give them two minutes. Answers: TP 15, FP 10 (25 flags − 15 real), FN 5 (20 fraud − 15 caught), TN 970 · precision 15 ÷ 25 = 60% · recall 15 ÷ 20 = 75% · accuracy (15 + 970) ÷ 1,000 = 98.5%, high only because most payments are normal · usually recall, at the cost of more blocked honest payments (lower precision). Draw the 2 × 2 table on the board as they answer.
+
 ### 1.100 · Why accuracy lies
 Type: worked
 Screen: 100 X-rays · 95 healthy · 5 sick · A model that always says "healthy" → accuracy 95% · recall for "sick" = 0 of 5 = 0% · Useless, with a great-looking number
@@ -685,4 +740,4 @@ Screen: Where is it, what shape is it, where is it going? · Detection · Segmen
 Notes: Today the model answered "what". Tomorrow it answers "where" and "which one".
 
 ---
-Total slides: 128
+Total slides: 139

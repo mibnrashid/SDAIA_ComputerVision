@@ -16,8 +16,8 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TYPES = {'title', 'section', 'definition', 'compare', 'cards', 'rule', 'worked',
          'diagram', 'table', 'code', 'list', 'activity', 'quiz'}
-EXPECTED = {1: 128, 2: 121, 3: 105}
-HEAD = re.compile(r'^### (\d)\.(\d{2,3}) · (.+)$')
+EXPECTED = {1: 139, 2: 121, 3: 105}
+HEAD = re.compile(r'^### (\d)\.(\d{2,3})([a-z]?) · (.+)$')   # 1.99a = slide added after 1.99
 
 
 def check(day):
@@ -43,16 +43,25 @@ def check(day):
         if line.startswith('Total slides:'):
             total_line = int(re.findall(r'\d+', line)[0])
 
-    for n, s in enumerate(slides, 1):
+    n = 0
+    prev_num, prev_suffix = None, ''
+    for s in slides:
         keys = [k for k, _ in s['fields']]
         if keys != ['Type', 'Screen', 'Notes']:
             problems.append(f"line {s['line']}: fields {keys}, expected Type, Screen, Notes")
         if s['m']:
-            d, num = int(s['m'].group(1)), int(s['m'].group(2))
+            d, num, suf = int(s['m'].group(1)), int(s['m'].group(2)), s['m'].group(3)
             if d != day:
                 problems.append(f"line {s['line']}: day prefix {d}, expected {day}")
-            if num != n:
-                problems.append(f"line {s['line']}: numbered {d}.{num:02d}, expected {day}.{n:02d}")
+            if suf:
+                want = 'a' if prev_suffix == '' else chr(ord(prev_suffix) + 1)
+                if num != prev_num or suf != want:
+                    problems.append(f"line {s['line']}: numbered {d}.{num:02d}{suf}, expected {day}.{prev_num:02d}{want}")
+            else:
+                n += 1
+                if num != n:
+                    problems.append(f"line {s['line']}: numbered {d}.{num:02d}, expected {day}.{n:02d}")
+            prev_num, prev_suffix = num, suf
         t = dict(s['fields']).get('Type')
         if t and t not in TYPES:
             problems.append(f"line {s['line']}: unknown Type '{t}'")
