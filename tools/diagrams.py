@@ -642,10 +642,54 @@ def d_apcurve(sid):  # 2.75a: the PR points from the AP table, interpolated, are
     return svg(sid, b, vb='0 0 640 390', label='Precision-recall points, interpolated curve and AP area')
 
 
+def d_vit_tokens(sid):  # 3.22a: an image becomes a sequence of tokens
+    b = ''
+    ox, oy, c = 40, 70, 70
+    cols = ['dg-fill-teal', 'dg-fill-muted', 'dg-fill-coral']
+    for i in range(3):
+        for j in range(3):
+            k = i * 3 + j + 1
+            b += f'<rect class="{cols[(i + j) % 3]}" x="{ox + j * c}" y="{oy + i * c}" width="{c - 4}" height="{c - 4}" rx="4" opacity="0.8"/>'
+            b += t(ox + j * c + c / 2 - 2, oy + i * c + c / 2 + 4, str(k), 'dg-t')
+    b += t(ox + 1.5 * c, oy - 18, 'image cut into patches', 'dg-s')
+    b += f'<line class="dg-line" x1="{ox + 3 * c + 14}" y1="{oy + 1.5 * c}" x2="{ox + 3 * c + 64}" y2="{oy + 1.5 * c}" marker-end="url(#AH)" stroke-width="3"/>'
+    tx, ty, tw = 330, 70, 30
+    b += f'<rect class="dg-box dg-box--alt" x="{tx}" y="{ty}" width="{tw - 4}" height="110" rx="4"/>'
+    b += (f'<text class="dg-s" x="{tx + 13}" y="{ty + 55}" text-anchor="middle" '
+          f'transform="rotate(-90 {tx + 13} {ty + 55})">[CLS]</text>')
+    for k in range(9):
+        x = tx + (k + 1) * tw
+        b += f'<rect class="{cols[(k // 3 + k % 3) % 3]}" x="{x}" y="{ty}" width="{tw - 4}" height="110" rx="4" opacity="0.8"/>'
+        b += t(x + 13, ty + 62, str(k + 1), 'dg-t')
+        b += t(x + 13, ty + 140, f'+p{k + 1}', 'dg-s')
+    b += t(tx + 5 * tw, ty - 18, 'a sequence of 1 + 9 tokens', 'dg-s')
+    b += t(tx + 5 * tw, ty + 170, '+p = position embedding added to each patch', 'dg-s')
+    b += f'<line class="dg-line" x1="{tx + 5 * tw}" y1="{ty + 186}" x2="{tx + 5 * tw}" y2="{ty + 216}" marker-end="url(#AH)" stroke-width="3"/>'
+    b += f'<rect class="dg-box" x="{tx}" y="{ty + 222}" width="{10 * tw - 4}" height="46" rx="8"/>'
+    b += t(tx + 5 * tw, ty + 251, 'transformer layers', 'dg-t')
+    b += t(ox + 1.5 * c, oy + 3 * c + 30, 'a real ViT: 224 × 224 image,', 'dg-s')
+    b += t(ox + 1.5 * c, oy + 3 * c + 50, '16 × 16 patches → 196 + 1 tokens', 'dg-s')
+    return svg(sid, b, vb='0 0 640 380', label='An image cut into patches becomes a sequence of tokens')
+
+
+def d_cosine(sid):  # 3.36a: vectors a, b, c
+    X0, Y0, u = 200, 260, 55
+    b = f'<line class="dg-line" x1="{X0 - 3 * u}" y1="{Y0}" x2="{X0 + 5 * u}" y2="{Y0}" marker-end="url(#AH)"/>'
+    b += f'<line class="dg-line" x1="{X0}" y1="{Y0 + 2 * u}" x2="{X0}" y2="{Y0 - 4.3 * u}" marker-end="url(#AH)"/>'
+    for (vx, vy, name, cls, dx, dy) in [(2, 4, 'b = (2, 4)', 'dg-line--teal', 12, 0), (1, 2, 'a = (1, 2)', 'dg-line--coral', 14, 18),
+                                        (2, -1, 'c = (2, −1)', 'dg-line', 10, 20)]:
+        b += (f'<line class="dg-line {cls}" x1="{X0}" y1="{Y0}" x2="{X0 + vx * u}" y2="{Y0 - vy * u}" '
+              f'stroke-width="{6 if name[0] == "b" else 4}" marker-end="url(#AH)"/>')
+        b += t(X0 + vx * u + dx, Y0 - vy * u + dy, name, 'dg-t', 'start')
+    b += f'<path class="dg-line" fill="none" d="M{X0 + 0.45 * u},{Y0 - 0.9 * u} A {u} {u} 0 0 1 {X0 + 0.9 * u},{Y0 + 0.45 * u}"/>'
+    b += t(X0 + 1.05 * u, Y0 - 0.05 * u, '90°', 'dg-s', 'start')
+    return svg(sid, b, vb='0 0 640 380', label='Cosine similarity compares direction, not length')
+
+
 CUSTOM = {
     '1.21': d_channels, '1.23': d_coords, '1.58': d_gradient, '1.101': d_confusion,
     '1.99b': d_bin_labels, '1.99c': d_bin_numbers, '1.99d': d_bin_precision, '1.99e': d_bin_recall,
     '1.111': d_resnet, '2.45': d_fpn, '2.17': d_boxformats, '2.22a': d_iou_pair, '2.39a': d_anchors, '2.75a': d_apcurve, '2.20': d_iou, '2.47': d_nms, '2.56': d_grid, '2.73': d_prcurve, '2.93': d_unet,
-    '2.95': d_maskrcnn, '2.108': d_linecount, '3.18': d_attention, '3.38': d_backbone,
+    '2.95': d_maskrcnn, '2.108': d_linecount, '3.18': d_attention, '3.22a': d_vit_tokens, '3.36a': d_cosine, '3.38': d_backbone,
     '3.44': d_matrix, '3.45': d_space, '3.85': d_diffusion,
 }

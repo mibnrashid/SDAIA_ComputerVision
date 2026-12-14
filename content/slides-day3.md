@@ -127,10 +127,20 @@ Type: diagram
 Screen: Image → cut into 16 × 16 patches → flatten each patch → linear layer → patch embeddings + position embeddings + a [CLS] token → transformer layers → [CLS] output → class
 Notes: An image is treated like a sentence, where each patch is a word.
 
+### 3.22a · An image becomes a sentence
+Type: diagram
+Screen: Cut the image into a grid of patches · Each patch becomes one token, like one word · Add a position embedding so the model knows where each patch was · Add one extra [CLS] token that will hold the summary · The transformer lets every token look at every other token
+Notes: This is the whole trick of ViT in one picture. A language model reads words in a row; ViT reads patches in a row. The position embeddings matter because attention on its own has no idea that patch 1 was top-left and patch 9 bottom-right.
+
 ### 3.23 · ViT — counting tokens
 Type: worked
 Screen: Image 224 × 224 · patch 16 × 16 · 224 / 16 = 14 → 14 × 14 = 196 patches · + 1 [CLS] token = 197 tokens · each patch = 16 × 16 × 3 = 768 numbers
 Notes: Attention compares every token with every other token: about 197 squared, roughly 39,000 pairs per layer. That cost grows fast with resolution.
+
+### 3.23a · Why resolution is expensive — worked
+Type: table
+Screen: Image size · Tokens (16 × 16 patches + CLS) · Token pairs attention compares, per layer | 224 × 224 · 197 · about 39,000 | 448 × 448 · 785 · about 616,000 | 896 × 896 · 3,137 · about 9.8 million
+Notes: Double the image side and you get four times the tokens, but about sixteen times the pairs. Go from 224 to 896 and the pairs grow about 250 times. That is why ViTs usually work at 224 or 384, and why models that read documents use tricks like tiling.
 
 ### 3.24 · The [CLS] token
 Type: definition
@@ -186,6 +196,11 @@ Type: diagram
 Screen: Take one image → make two random augmentations (crop, colour change, blur) → encode both → pull the two vectors together → push them away from every other image in the batch
 Notes: Positive pair: two views of one image. Negatives: everything else. Day 1's augmentation becomes the teacher.
 
+### 3.33a · Positives and negatives — counted
+Type: worked
+Screen: A batch of 4 images → 2 views each → 8 views · For any one view: 1 positive (its twin view) · and 6 negatives (the views of the other 3 images) · The loss pulls the positive pair together and pushes the 6 negatives away · Real SimCLR batches: 4,096 images → 8,190 negatives per view
+Notes: Work it out on the board with 4 photos. Every view has exactly one friend and everyone else is a stranger. More negatives make the task harder and the features better, which is why these methods use huge batches.
+
 ### 3.34 · Why augmentation is the teacher
 Type: cards
 Screen: Crop · teaches "part of a dog is still the dog" · Colour change · teaches "colour is not identity" · Blur · teaches "fine texture is not identity" · The model learns what stays the same under all of them: the object
@@ -200,6 +215,11 @@ Notes: Think of every image as a point on a map, where similar images sit near e
 Type: worked
 Screen: a = (1, 2) · b = (2, 4) · c = (2, −1) · cos(a, b) = 10 / (√5 × √20) = 10 / 10 = 1.0 → same direction · cos(a, c) = 0 / (√5 × √5) = 0 → unrelated · Range −1 to 1
 Notes: cos = (a · b) / (|a| × |b|): multiply matching numbers and add them up, then divide by both lengths. b is just a stretched twice as long, so the angle is zero and cosine is 1. Cosine similarity cares about direction, not length. It is how we compare embeddings everywhere today.
+
+### 3.36a · Cosine similarity, drawn
+Type: diagram
+Screen: a and b point the same way → cos = 1 · b is twice as long, and cosine does not care · a and c are at a right angle → cos = 0 · Opposite directions would give −1 · Embeddings are compared by direction: same direction = same meaning
+Notes: Draw the three arrows on the board. The length of an embedding can change with things like image brightness, but the direction carries the meaning. That is why every embedding search in Labs 3A and 3B uses cosine similarity.
 
 ### 3.37 · DINO and DINOv2
 Type: cards
@@ -259,6 +279,11 @@ Notes: Zero shots means zero training examples for your classes.
 Type: worked
 Screen: Classes: cat, dog, car · Write sentences: "a photo of a cat", "a photo of a dog", "a photo of a car" · Embed the image and the 3 sentences · Cosine similarities: 0.31, 0.24, 0.12 · Highest → "cat"
 Notes: No training. To add a class, add a sentence. That is the power.
+
+### 3.47a · From similarities to a prediction
+Type: worked
+Screen: Raw cosine similarities: cat 0.31 · dog 0.24 · car 0.12 · They look close, but CLIP multiplies them by 100: 31, 24, 12 · Softmax over 31, 24, 12 → cat 99.9%, dog 0.09%, car ≈ 0% · A gap of 0.07 in cosine becomes near-certainty
+Notes: Students are often surprised that the raw scores are so small and so close. CLIP learned a temperature of about 100 during training, which turns small gaps into confident probabilities. Remember Act 1: a confident softmax still does not mean the model has seen this kind of image before.
 
 ### 3.48 · Prompt wording matters
 Type: compare
@@ -343,6 +368,11 @@ Notes: Each version widens what you can prompt with.
 Type: diagram
 Screen: Text prompt → Grounding DINO → boxes → SAM (box prompts) → precise masks → measure area, count, crop
 Notes: Detect with words, segment with SAM, then measure. This is often called Grounded SAM. Lab 3B builds it.
+
+### 3.63a · Measuring with a mask — worked
+Type: worked
+Screen: Prompt "a pothole." → Grounding DINO returns one box · SAM turns the box into a mask of 12,400 pixels · The camera is calibrated: 1 pixel = 0.5 cm × 0.5 cm = 0.25 cm² · Area = 12,400 × 0.25 = 3,100 cm² ≈ 0.31 m² · A box would have counted the road around the pothole too
+Notes: This is why we need masks and not only boxes: the box includes road that is not part of the pothole. The calibration step, how many centimetres one pixel covers, comes from a reference object of known size in the scene or from the camera setup. Without it you can only compare areas, not measure them.
 
 ### 3.64 · Depth from one photo
 Type: cards
@@ -571,4 +601,4 @@ Screen: Thank you · Computer Vision for Developers · SDAIA Academy · Musa Ibn
 Notes: Thank them, and take a group photo if the camera crew is there.
 
 ---
-Total slides: 105
+Total slides: 111

@@ -16,7 +16,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TYPES = {'title', 'section', 'definition', 'compare', 'cards', 'rule', 'worked',
          'diagram', 'table', 'code', 'list', 'activity', 'quiz'}
-EXPECTED = {1: 139, 2: 127, 3: 105}
+EXPECTED = {1: 139, 2: 127, 3: 111}
 HEAD = re.compile(r'^### (\d)\.(\d{2,3})([a-z]?) · (.+)$')   # 1.99a = slide added after 1.99
 
 
