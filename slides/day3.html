@@ -21,9 +21,9 @@
   </section>
   <!-- 3.02 · First: the theory exam -->
   <section class="slide slide--t-list" data-id="3.02">
-    <div class="slide__body"><p class="slide__eyebrow">Opening</p><h2>First: the theory exam</h2><ul class="olist"><li><b>30 questions</b><span>40 minutes · closed book</span></li><li><span></span><span>Covers Day 1 and Day 2</span></li><li><span></span><span>Open the course site → Exam</span></li><li><span></span><span>Copy your result when you finish</span></li></ul></div>
+    <div class="slide__body"><p class="slide__eyebrow">Opening</p><h2>First: the theory exam</h2><ul class="olist"><li><b>30 questions</b><span>40 minutes · closed book</span></li><li><span></span><span>Covers Day 1 and Day 2</span></li><li><span></span><span>Open the course site → Exam</span></li><li><span></span><span>Type the same full name you used on the pre-test</span></li><li><span></span><span>Your result is sent to Musa automatically</span></li></ul></div>
     <div class="slide__footer"><span>Computer Vision for Developers · Musa Ibn Rashid</span><span>Opening · Day 3 · 02 / 105</span></div>
-    <aside class="notes"><p class="notes__meta">3.02 · list</p><p>Run the exam now. Remind them to type their full name. After it ends, start Act 1.</p></aside>
+    <aside class="notes"><p class="notes__meta">3.02 · list</p><p>Run the exam now. Remind them to type the same full name as on the pre-test, so the results line up. Results are sent automatically; Copy results is only a backup. After it ends, start Act 1.</p></aside>
   </section>
   <!-- 3.03 · From Day 2 to Day 3 -->
   <section class="slide slide--t-compare" data-id="3.03">
@@ -171,7 +171,7 @@
   </section>
   <!-- 3.27 · DETR revisited -->
   <section class="slide slide--t-cards" data-id="3.27">
-    <div class="slide__body"><p class="slide__eyebrow">Act 2 · Attention and the Vision Transformer</p><h2>DETR revisited</h2><div class="cards cards--3"><div class="card-n"><span class="card-n__num">01</span><span class="card-n__head">Yesterday</span></div><div class="card-n"><span class="card-n__num">02</span><span class="card-n__head">DETR uses "object queries" and needs no NMS</span></div><div class="card-n"><span class="card-n__num">03</span><span class="card-n__head">Today you can read it</span></div><div class="card-n"><span class="card-n__num">04</span><span class="card-n__head">object queries are queries in attention</span></div><div class="card-n"><span class="card-n__num">05</span><span class="card-n__head">each one attends to the image and claims one object</span></div></div></div>
+    <div class="slide__body"><p class="slide__eyebrow">Act 2 · Attention and the Vision Transformer</p><h2>DETR revisited</h2><div class="cards cards--3"><div class="card-n"><span class="card-n__num">01</span><span class="card-n__head">Yesterday</span><span class="card-n__body">the "object queries" in DETR each claimed one object, with no NMS</span></div><div class="card-n"><span class="card-n__num">02</span><span class="card-n__head">Today</span><span class="card-n__body">an object query is simply a query in attention</span></div><div class="card-n"><span class="card-n__num">03</span><span class="card-n__head">How it works</span><span class="card-n__body">each query attends to all image patches and gathers the features of one object</span></div></div></div>
     <div class="slide__footer"><span>Computer Vision for Developers · Musa Ibn Rashid</span><span>Act 2 · Attention and the Vision Transformer · Day 3 · 27 / 105</span></div>
     <aside class="notes"><p class="notes__meta">3.27 · cards</p><p>Yesterday's mystery box now makes sense.</p></aside>
   </section>
@@ -225,9 +225,9 @@
   </section>
   <!-- 3.36 · Cosine similarity — worked -->
   <section class="slide slide--t-worked" data-id="3.36">
-    <div class="slide__body"><p class="slide__eyebrow">Worked example</p><h2>Cosine similarity — worked</h2><ol class="steps-w"><li><span>a = (<b class="num">1,</b> <b class="num">2</b>)</span></li><li><span>b = (<b class="num">2,</b> <b class="num">4</b>)</span></li><li><span>c = (<b class="num">2,</b> <b class="num">−1</b>)</span></li><li><span>cos(a, b) = <b class="num">10</b> / (√<b class="num">5</b></span></li><li><span>√<b class="num">20</b>) = <b class="num">1.0</b> → same direction</span></li><li><span>cos(a, c) = <b class="num">0</b> / (√<b class="num">5</b></span></li><li><span>√<b class="num">5</b>) = <b class="num">0</b> → unrelated</span></li><li><span>Range <b class="num">−1</b> to <b class="num">1</b></span></li></ol></div>
+    <div class="slide__body"><p class="slide__eyebrow">Worked example</p><h2>Cosine similarity — worked</h2><ol class="steps-w"><li><span>a = (<b class="num">1,</b> <b class="num">2</b>)</span></li><li><span>b = (<b class="num">2,</b> <b class="num">4</b>)</span></li><li><span>c = (<b class="num">2,</b> <b class="num">−1</b>)</span></li><li><span>cos(a, b) = <b class="num">10</b> / (√<b class="num">5</b> × √<b class="num">20</b>) = <b class="num">10</b> / <b class="num">10</b> = <b class="num">1.0</b> → same direction</span></li><li><span>cos(a, c) = <b class="num">0</b> / (√<b class="num">5</b> × √<b class="num">5</b>) = <b class="num">0</b> → unrelated</span></li><li><span>Range <b class="num">−1</b> to <b class="num">1</b></span></li></ol></div>
     <div class="slide__footer"><span>Computer Vision for Developers · Musa Ibn Rashid</span><span>Act 3 · Learning without labels · Day 3 · 36 / 105</span></div>
-    <aside class="notes"><p class="notes__meta">3.36 · worked</p><p>Cosine similarity cares about direction, not length. It is how we compare embeddings everywhere today.</p></aside>
+    <aside class="notes"><p class="notes__meta">3.36 · worked</p><p>cos = (a · b) / (|a| × |b|): multiply matching numbers and add them up, then divide by both lengths. b is just a stretched twice as long, so the angle is zero and cosine is 1. Cosine similarity cares about direction, not length. It is how we compare embeddings everywhere today.</p></aside>
   </section>
   <!-- 3.37 · DINO and DINOv2 -->
   <section class="slide slide--t-cards" data-id="3.37">
@@ -321,7 +321,7 @@
   </section>
   <!-- 3.52 · SigLIP -->
   <section class="slide slide--t-cards" data-id="3.52">
-    <div class="slide__body"><p class="slide__eyebrow">Act 4 · Connecting images and words: CLIP</p><h2>SigLIP</h2><div class="cards cards--1"><div class="card-n"><span class="card-n__num">01</span><span class="card-n__head">Same idea as CLIP</span><span class="card-n__body">changes the training loss to score each image–caption pair on its own · trains efficiently at large scale · a common modern replacement for CLIP</span></div></div></div>
+    <div class="slide__body"><p class="slide__eyebrow">Act 4 · Connecting images and words: CLIP</p><h2>SigLIP</h2><div class="cards cards--3"><div class="card-n"><span class="card-n__num">01</span><span class="card-n__head">Same idea as CLIP</span><span class="card-n__body">images and captions in one shared space</span></div><div class="card-n"><span class="card-n__num">02</span><span class="card-n__head">What changed</span><span class="card-n__body">the loss scores each image–caption pair on its own, not against the whole batch</span></div><div class="card-n"><span class="card-n__num">03</span><span class="card-n__head">Why it matters</span><span class="card-n__body">trains efficiently at large scale; a common modern replacement for CLIP</span></div></div></div>
     <div class="slide__footer"><span>Computer Vision for Developers · Musa Ibn Rashid</span><span>Act 4 · Connecting images and words: CLIP · Day 3 · 52 / 105</span></div>
     <aside class="notes"><p class="notes__meta">3.52 · cards</p><p>(cut first) If you see SigLIP in a model card, think "an improved CLIP".</p></aside>
   </section>
@@ -375,7 +375,7 @@
   </section>
   <!-- 3.61 · The data engine behind SAM -->
   <section class="slide slide--t-cards" data-id="3.61">
-    <div class="slide__body"><p class="slide__eyebrow">Act 5 · Open vocabulary: detect and segment anything you can name</p><h2>The data engine behind SAM</h2><div class="cards cards--1"><div class="card-n"><span class="card-n__num">01</span><span class="card-n__head">SA-1B dataset</span><span class="card-n__body">about 1.1 billion masks on about 11 million images · built by a loop: model suggests masks → people fix them → retrain → repeat · eventually fully automatic</span></div></div></div>
+    <div class="slide__body"><p class="slide__eyebrow">Act 5 · Open vocabulary: detect and segment anything you can name</p><h2>The data engine behind SAM</h2><div class="cards cards--3"><div class="card-n"><span class="card-n__num">01</span><span class="card-n__head">SA-1B dataset</span><span class="card-n__body">about 1.1 billion masks on about 11 million images</span></div><div class="card-n"><span class="card-n__num">02</span><span class="card-n__head">The loop</span><span class="card-n__body">the model suggests masks, people fix them, the model is retrained, repeat</span></div><div class="card-n"><span class="card-n__num">03</span><span class="card-n__head">The end</span><span class="card-n__body">the last stage ran fully automatically</span></div></div></div>
     <div class="slide__footer"><span>Computer Vision for Developers · Musa Ibn Rashid</span><span>Act 5 · Open vocabulary: detect and segment anything you can name · Day 3 · 61 / 105</span></div>
     <aside class="notes"><p class="notes__meta">3.61 · cards</p><p>The model helped label its own training data. That is how they reached a billion masks.</p></aside>
   </section>
@@ -465,13 +465,13 @@
   </section>
   <!-- 3.76 · Tiling for high resolution -->
   <section class="slide slide--t-cards" data-id="3.76">
-    <div class="slide__body"><span class="badge-home">Read at home</span><p class="slide__eyebrow">Act 6 · Vision-language models (Read at home)</p><h2>Tiling for high resolution</h2><div class="cards cards--4"><div class="card-n"><span class="card-n__num">01</span><span class="card-n__head">Split a large image into tiles</span></div><div class="card-n"><span class="card-n__num">02</span><span class="card-n__head">encode each tile plus a small overview</span></div><div class="card-n"><span class="card-n__num">03</span><span class="card-n__head">more detail for documents and small objects</span></div><div class="card-n"><span class="card-n__num">04</span><span class="card-n__head">many more tokens</span></div></div></div>
+    <div class="slide__body"><span class="badge-home">Read at home</span><p class="slide__eyebrow">Act 6 · Vision-language models (Read at home)</p><h2>Tiling for high resolution</h2><div class="cards cards--3"><div class="card-n"><span class="card-n__num">01</span><span class="card-n__head">How</span><span class="card-n__body">split the image into tiles, encode each tile plus one small overview</span></div><div class="card-n"><span class="card-n__num">02</span><span class="card-n__head">Benefit</span><span class="card-n__body">small text and small objects stay readable</span></div><div class="card-n"><span class="card-n__num">03</span><span class="card-n__head">Cost</span><span class="card-n__body">many more visual tokens, so slower and more expensive</span></div></div></div>
     <div class="slide__footer"><span>Computer Vision for Developers · Musa Ibn Rashid</span><span>Act 6 · Vision-language models (Read at home) · Day 3 · 76 / 105</span></div>
     <aside class="notes"><p class="notes__meta">3.76 · cards</p><p>This is how VLMs read dense documents.</p></aside>
   </section>
   <!-- 3.77 · Training a VLM in stages -->
   <section class="slide slide--t-cards" data-id="3.77">
-    <div class="slide__body"><span class="badge-home">Read at home</span><p class="slide__eyebrow">Act 6 · Vision-language models (Read at home)</p><h2>Training a VLM in stages</h2><div class="cards cards--3"><div class="card-n"><span class="card-n__num">Stage 1</span><span class="card-n__head">align: train the connector on image–caption pairs</span></div><div class="card-n"><span class="card-n__num">Stage 2</span><span class="card-n__head">instruct: train on image + question + answer conversations</span></div><div class="card-n"><span class="card-n__num">03</span><span class="card-n__head">Optional</span><span class="card-n__body">preference tuning to reduce made-up answers</span></div></div></div>
+    <div class="slide__body"><span class="badge-home">Read at home</span><p class="slide__eyebrow">Act 6 · Vision-language models (Read at home)</p><h2>Training a VLM in stages</h2><div class="cards cards--3"><div class="card-n"><span class="card-n__num">01</span><span class="card-n__head">Stage 1: align</span><span class="card-n__body">train only the connector on image–caption pairs</span></div><div class="card-n"><span class="card-n__num">02</span><span class="card-n__head">Stage 2: instruct</span><span class="card-n__body">train on image + question + answer conversations</span></div><div class="card-n"><span class="card-n__num">03</span><span class="card-n__head">Optional stage 3</span><span class="card-n__body">preference tuning to reduce made-up answers</span></div></div></div>
     <div class="slide__footer"><span>Computer Vision for Developers · Musa Ibn Rashid</span><span>Act 6 · Vision-language models (Read at home) · Day 3 · 77 / 105</span></div>
     <aside class="notes"><p class="notes__meta">3.77 · cards</p><p>The vision encoder and the language model are usually pretrained separately and joined later.</p></aside>
   </section>
@@ -585,7 +585,7 @@
   </section>
   <!-- 3.96 · Data drift -->
   <section class="slide slide--t-cards" data-id="3.96">
-    <div class="slide__body"><span class="badge-home">Read at home</span><p class="slide__eyebrow">Act 8 · From notebook to product (Read at home)</p><h2>Data drift</h2><div class="cards cards--2"><div class="card-n"><span class="card-n__num">01</span><span class="card-n__head">The camera is moved</span><span class="card-n__body">lighting changes with seasons · new product packaging · accuracy drops quietly, with no error message</span></div><div class="card-n"><span class="card-n__num">02</span><span class="card-n__head">Monitor: sample predictions, re-label a few, track the metric</span></div></div></div>
+    <div class="slide__body"><span class="badge-home">Read at home</span><p class="slide__eyebrow">Act 8 · From notebook to product (Read at home)</p><h2>Data drift</h2><div class="cards cards--3"><div class="card-n"><span class="card-n__num">01</span><span class="card-n__head">What changes</span><span class="card-n__body">the camera is moved, lighting changes with the seasons, products get new packaging</span></div><div class="card-n"><span class="card-n__num">02</span><span class="card-n__head">What you see</span><span class="card-n__body">accuracy drops quietly, with no error message</span></div><div class="card-n"><span class="card-n__num">03</span><span class="card-n__head">What to do</span><span class="card-n__body">sample predictions, re-label a few each week, track the metric</span></div></div></div>
     <div class="slide__footer"><span>Computer Vision for Developers · Musa Ibn Rashid</span><span>Act 8 · From notebook to product (Read at home) · Day 3 · 96 / 105</span></div>
     <aside class="notes"><p class="notes__meta">3.96 · cards</p><p>Models do not break loudly. They get worse silently.</p></aside>
   </section>
@@ -597,7 +597,7 @@
   </section>
   <!-- 3.98 · Sharing a demo: the simplest route -->
   <section class="slide slide--t-cards" data-id="3.98">
-    <div class="slide__body"><span class="badge-home">Read at home</span><p class="slide__eyebrow">Act 8 · From notebook to product (Read at home)</p><h2>Sharing a demo: the simplest route</h2><div class="cards cards--4"><div class="card-n"><span class="card-n__num">01</span><span class="card-n__head">Hugging Face Spaces or Streamlit</span></div><div class="card-n"><span class="card-n__num">02</span><span class="card-n__head">upload image → see prediction</span></div><div class="card-n"><span class="card-n__num">03</span><span class="card-n__head">Pin library versions</span><span class="card-n__body">keep secrets out of the repo</span></div><div class="card-n"><span class="card-n__num">04</span><span class="card-n__head">Optional, after the course</span></div></div></div>
+    <div class="slide__body"><span class="badge-home">Read at home</span><p class="slide__eyebrow">Act 8 · From notebook to product (Read at home)</p><h2>Sharing a demo: the simplest route</h2><div class="cards cards--3"><div class="card-n"><span class="card-n__num">01</span><span class="card-n__head">Where</span><span class="card-n__body">on Hugging Face Spaces or Streamlit Community Cloud</span></div><div class="card-n"><span class="card-n__num">02</span><span class="card-n__head">What users do</span><span class="card-n__body">upload an image, see the prediction</span></div><div class="card-n"><span class="card-n__num">03</span><span class="card-n__head">Before you share</span><span class="card-n__body">pin library versions and keep secrets out of the repo</span></div></div></div>
     <div class="slide__footer"><span>Computer Vision for Developers · Musa Ibn Rashid</span><span>Act 8 · From notebook to product (Read at home) · Day 3 · 98 / 105</span></div>
     <aside class="notes"><p class="notes__meta">3.98 · cards</p><p>Try this after the course if you want others to use your model.</p></aside>
   </section>
@@ -627,7 +627,7 @@
   </section>
   <!-- 3.103 · Post-test -->
   <section class="slide slide--t-activity" data-id="3.103">
-    <div class="slide__body"><p class="slide__eyebrow">Close of the course</p><h2>Post-test</h2><div class="act-card"><span class="act-label">Pre-test</span><ul class="act-list"><li>20 questions</li><li>10 minutes</li><li>Site → Post-test</li><li>Compare with your pre-test score</li></ul><a class="act-go" href="../assessment/pretest.html">Open pre-test →</a></div></div>
+    <div class="slide__body"><p class="slide__eyebrow">Close of the course</p><h2>Post-test</h2><div class="act-card"><span class="act-label">Post-test</span><ul class="act-list"><li>20 questions</li><li>10 minutes</li><li>Site → Post-test</li><li>Compare with your pre-test score</li></ul><a class="act-go" href="../assessment/posttest.html">Open Post-test →</a></div></div>
     <div class="slide__footer"><span>Computer Vision for Developers · Musa Ibn Rashid</span><span>Close of the course · Day 3 · 103 / 105</span></div>
     <aside class="notes"><p class="notes__meta">3.103 · activity</p><p>Ask a few students to share how much they improved.</p></aside>
   </section>

@@ -429,10 +429,11 @@ def lay_list(s, day):
 def lay_activity(s, day):
     segs = dots(s['screen'])
     name, label = None, 'Activity'
-    for key in ACTIVITY_LINKS:
-        if key in s['title'] or key in s['screen']:
-            name = key
-            break
+    # match the title first, so "Post-test" is not caught by "compare with your pre-test" in its text
+    for field in ('title', 'screen'):
+        for key in ACTIVITY_LINKS:
+            if name is None and key in s[field]:
+                name = key
     href, label = ACTIVITY_LINKS.get(name, ('../activities/index.html', 'Activity'))
     rest = [x for x in segs if x not in ('Activity', name)]
     out = f'<p class="slide__eyebrow">{esc(visible(s["section_label"]))}</p><h2>{fmt(s["title"])}</h2>'

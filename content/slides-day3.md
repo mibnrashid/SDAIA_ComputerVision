@@ -16,8 +16,8 @@ Notes: Today the models stop being limited to the classes we labelled.
 
 ### 3.02 · First: the theory exam
 Type: list
-Screen: 30 questions · 40 minutes · closed book · Covers Day 1 and Day 2 · Open the course site → Exam · Copy your result when you finish
-Notes: Run the exam now. Remind them to type their full name. After it ends, start Act 1.
+Screen: 30 questions · 40 minutes · closed book · Covers Day 1 and Day 2 · Open the course site → Exam · Type the same full name you used on the pre-test · Your result is sent to Musa automatically
+Notes: Run the exam now. Remind them to type the same full name as on the pre-test, so the results line up. Results are sent automatically; Copy results is only a backup. After it ends, start Act 1.
 
 ### 3.03 · From Day 2 to Day 3
 Type: compare
@@ -149,7 +149,7 @@ Notes: In practice you rarely train a ViT from scratch. You use a pretrained one
 
 ### 3.27 · DETR revisited
 Type: cards
-Screen: Yesterday · DETR uses "object queries" and needs no NMS · Today you can read it · object queries are queries in attention · each one attends to the image and claims one object
+Screen: Yesterday · the "object queries" in DETR each claimed one object, with no NMS · Today · an object query is simply a query in attention · How it works · each query attends to all image patches and gathers the features of one object
 Notes: Yesterday's mystery box now makes sense.
 
 ### 3.28 · The family grows
@@ -198,8 +198,8 @@ Notes: Think of every image as a point on a map, where similar images sit near e
 
 ### 3.36 · Cosine similarity — worked
 Type: worked
-Screen: a = (1, 2) · b = (2, 4) · c = (2, −1) · cos(a, b) = 10 / (√5 · √20) = 1.0 → same direction · cos(a, c) = 0 / (√5 · √5) = 0 → unrelated · Range −1 to 1
-Notes: Cosine similarity cares about direction, not length. It is how we compare embeddings everywhere today.
+Screen: a = (1, 2) · b = (2, 4) · c = (2, −1) · cos(a, b) = 10 / (√5 × √20) = 10 / 10 = 1.0 → same direction · cos(a, c) = 0 / (√5 × √5) = 0 → unrelated · Range −1 to 1
+Notes: cos = (a · b) / (|a| × |b|): multiply matching numbers and add them up, then divide by both lengths. b is just a stretched twice as long, so the angle is zero and cosine is 1. Cosine similarity cares about direction, not length. It is how we compare embeddings everywhere today.
 
 ### 3.37 · DINO and DINOv2
 Type: cards
@@ -282,7 +282,7 @@ Notes: Text in the image can hijack the prediction. Fool the Model has examples.
 
 ### 3.52 · SigLIP
 Type: cards
-Screen: Same idea as CLIP · changes the training loss to score each image–caption pair on its own · trains efficiently at large scale · a common modern replacement for CLIP
+Screen: Same idea as CLIP · images and captions in one shared space · What changed · the loss scores each image–caption pair on its own, not against the whole batch · Why it matters · trains efficiently at large scale; a common modern replacement for CLIP
 Notes: (cut first) If you see SigLIP in a model card, think "an improved CLIP".
 
 ### 3.53 · Zero-Shot Showdown
@@ -331,7 +331,7 @@ Notes: The expensive part runs once, so each new click is fast enough for intera
 
 ### 3.61 · The data engine behind SAM
 Type: cards
-Screen: SA-1B dataset · about 1.1 billion masks on about 11 million images · built by a loop: model suggests masks → people fix them → retrain → repeat · eventually fully automatic
+Screen: SA-1B dataset · about 1.1 billion masks on about 11 million images · The loop · the model suggests masks, people fix them, the model is retrained, repeat · The end · the last stage ran fully automatically
 Notes: The model helped label its own training data. That is how they reached a billion masks.
 
 ### 3.62 · SAM 2 and SAM 3
@@ -410,12 +410,12 @@ Notes: High resolution helps with small text, but cost grows with the square of 
 
 ### 3.76 · Tiling for high resolution
 Type: cards
-Screen: Split a large image into tiles · encode each tile plus a small overview · more detail for documents and small objects · many more tokens
+Screen: How · split the image into tiles, encode each tile plus one small overview · Benefit · small text and small objects stay readable · Cost · many more visual tokens, so slower and more expensive
 Notes: This is how VLMs read dense documents.
 
 ### 3.77 · Training a VLM in stages
 Type: cards
-Screen: Stage 1 · align: train the connector on image–caption pairs · Stage 2 · instruct: train on image + question + answer conversations · Optional · preference tuning to reduce made-up answers
+Screen: Stage 1: align · train only the connector on image–caption pairs · Stage 2: instruct · train on image + question + answer conversations · Optional stage 3 · preference tuning to reduce made-up answers
 Notes: The vision encoder and the language model are usually pretrained separately and joined later.
 
 ### 3.78 · VLM hallucination
@@ -518,7 +518,7 @@ Notes: Never assume the accuracy survived. Measure again.
 
 ### 3.96 · Data drift
 Type: cards
-Screen: The camera is moved · lighting changes with seasons · new product packaging · accuracy drops quietly, with no error message · Monitor: sample predictions, re-label a few, track the metric
+Screen: What changes · the camera is moved, lighting changes with the seasons, products get new packaging · What you see · accuracy drops quietly, with no error message · What to do · sample predictions, re-label a few each week, track the metric
 Notes: Models do not break loudly. They get worse silently.
 
 ### 3.97 · Privacy and ethics
@@ -528,7 +528,7 @@ Notes: A vision system that works perfectly can still be one you should not buil
 
 ### 3.98 · Sharing a demo: the simplest route
 Type: cards
-Screen: Hugging Face Spaces or Streamlit · upload image → see prediction · Pin library versions · keep secrets out of the repo · Optional, after the course
+Screen: Where · on Hugging Face Spaces or Streamlit Community Cloud · What users do · upload an image, see the prediction · Before you share · pin library versions and keep secrets out of the repo
 Notes: Try this after the course if you want others to use your model.
 
 ---
