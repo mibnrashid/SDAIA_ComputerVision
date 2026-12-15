@@ -405,13 +405,13 @@ Key: `BDACABDCBADBCADCBACDBABDCABDAC`
 - D. 30
 - *Answer C — Conv: (32 − 3)/1 + 1 = 30. Pooling halves it: 15.*
 
-**9. [Day 1 · Stacked small kernels]** VGG uses two stacked 3 × 3 conv layers instead of one 5 × 5 layer. What does it gain?
+**9. [Day 1 · Stacked small kernels]** A teammate replaces two stacked 3 × 3 conv layers (with a ReLU between them) by one 5 × 5 layer. What changes?
 
-- A. A wider 9 × 9 view with the same number of weights
-- B. The same 5 × 5 view, fewer weights, one more ReLU ✔
-- C. The same view, but no need for any pooling layers
-- D. Fewer layers in total, so training is much faster
-- *Answer B — Two 3 × 3 layers see 5 × 5 with 18 weights instead of 25, and add a non-linearity between them.*
+- A. A smaller view, since one 5 × 5 sees less than two 3 × 3
+- B. Same 5 × 5 view, more weights, one ReLU fewer ✔
+- C. Nothing: the two versions compute exactly the same thing
+- D. Same 5 × 5 view, fewer weights, one ReLU fewer
+- *Answer B — Both see 5 × 5. One 5 × 5 needs 25 weights per channel pair instead of 2 × 9 = 18, and the ReLU between the layers is gone.*
 
 **10. [Day 1 · Reading learning curves]** After 20 epochs, train loss and validation loss are both high, close together, and flat. What should you try?
 
@@ -455,11 +455,11 @@ Key: `BDACABDCBADBCADCBACDBABDCABDAC`
 
 **15. [Day 1 · Freeze or fine-tune]** You have 400 labelled chest X-rays and an ImageNet-pretrained ResNet. Which strategy fits best?
 
-- A. Train the whole network from random weights instead
-- B. Freeze every layer, including the new class head
-- C. Fine-tune all layers with a very large learning rate
+- A. Freeze the whole backbone and train only a new head
+- B. Fine-tune every layer with a small learning rate
+- C. Train the whole network from random weights instead
 - D. Freeze most layers and fine-tune only the last blocks ✔
-- *Answer D — Little data and images unlike ImageNet: keep the general early layers, adapt the last blocks and the head.*
+- *Answer D — 400 images is little data, and X-rays look nothing like ImageNet. Keep the general early layers, adapt the last blocks and the head.*
 
 **16. [Day 2 · Task choice]** A factory must report what fraction of each steel sheet is covered in rust. Which is the simplest task that answers this?
 
@@ -471,99 +471,99 @@ Key: `BDACABDCBADBCADCBACDBABDCABDAC`
 
 **17. [Day 2 · Semantic vs instance]** A model colours every sheep pixel red. Sheep that touch come out as one red blob. Why can you not count them?
 
-- A. The model needs a higher confidence threshold set
+- A. The masks are too coarse to show gaps between sheep
 - B. Semantic masks give a class, not separate objects ✔
-- C. Red masks must be saved as PNG to keep the edges
-- D. Counting sheep needs keypoints, not any masks
-- *Answer B — Semantic segmentation labels pixels by class only. Counting touching objects needs instance masks.*
+- C. NMS merged the touching sheep masks into one mask
+- D. Counting needs boxes; masks can never count things
+- *Answer B — Semantic segmentation labels pixels by class only, so even a perfect mask joins touching sheep. Counting needs instance masks.*
 
-**18. [Day 2 · Box formats]** A YOLO label reads 0.5 0.5 0.2 0.4 (cx, cy, w, h, normalised) on a 1000 × 500 image. What is the box in pixel xyxy?
+**18. [Day 2 · IoU]** Two 10 × 10 boxes are identical except that box B is shifted 5 pixels to the right. What is their IoU?
 
-- A. (400, 150, 600, 350) ✔
-- B. (500, 250, 700, 450)
-- C. (400, 100, 600, 400)
-- D. (500, 250, 200, 200)
-- *Answer A — Centre (500, 250), size 200 × 200 in pixels, so x from 400 to 600 and y from 150 to 350.*
-
-**19. [Day 2 · IoU]** Two 10 × 10 boxes are identical except that box B is shifted 5 pixels to the right. What is their IoU?
-
-- A. 0.50
-- B. 0.25
-- C. 0.33 ✔
+- A. 0.33 ✔
+- B. 0.50
+- C. 0.25
 - D. 0.67
-- *Answer C — Overlap = 5 × 10 = 50. Union = 100 + 100 − 50 = 150. IoU = 50 / 150 ≈ 0.33.*
+- *Answer A — Overlap = 5 × 10 = 50. Union = 100 + 100 − 50 = 150. IoU = 50 / 150 ≈ 0.33.*
 
-**20. [Day 2 · Two-stage story]** Fast R-CNN runs its CNN only once, yet still takes about 2 seconds per image. What did Faster R-CNN change?
-
-- A. It runs a separate CNN on every proposed region
-- B. It removes RoI pooling and classifies the pixels
-- C. It slides a window over the image at many sizes
-- D. The network learns to propose the regions itself ✔
-- *Answer D — The slow part was selective search on the CPU. The Region Proposal Network replaced it inside the same network.*
-
-**21. [Day 2 · Scale: FPN]** A detector finds people near the camera but misses people far away, about 20 pixels tall. Which change targets this?
+**19. [Day 2 · Scale: FPN]** A detector finds people near the camera but misses people far away, about 20 pixels tall. Which change targets this?
 
 - A. Lower the NMS IoU threshold from 0.5 to 0.3
-- B. Add a Feature Pyramid Network to the backbone ✔
-- C. Raise the confidence threshold from 0.3 to 0.7
+- B. Raise the confidence threshold from 0.3 to 0.7
+- C. Add a Feature Pyramid Network to the backbone ✔
 - D. Convert every box from xyxy into cxcywh format
-- *Answer B — Tiny objects get lost in coarse deep maps. FPN brings deep meaning to the fine maps where small objects are found.*
+- *Answer C — Tiny objects get lost in coarse deep maps. FPN brings deep meaning to the fine maps where small objects are found.*
 
-**22. [Day 2 · NMS by hand]** Scores: A 0.9, B 0.8, C 0.7. IoU(A,B) = 0.6, IoU(B,C) = 0.6, IoU(A,C) = 0.3. NMS threshold 0.5. Which boxes are kept?
+**20. [Day 2 · NMS by hand]** Scores: A 0.9, B 0.8, C 0.7. IoU(A,B) = 0.6, IoU(B,C) = 0.6, IoU(A,C) = 0.3. NMS threshold 0.5. Which boxes are kept?
 
-- A. A and C ✔
-- B. A only
-- C. A and B
-- D. A, B and C
-- *Answer A — Keep A and remove B (0.6 > 0.5). C is compared only with kept boxes: IoU with A is 0.3, so C stays.*
+- A. A only
+- B. A and B
+- C. A, B and C
+- D. A and C ✔
+- *Answer D — Keep A and remove B (0.6 > 0.5). C is compared only with kept boxes: IoU with A is 0.3, so C stays.*
 
-**23. [Day 2 · NMS in crowds]** A people counter at a busy queue reports too few people. The missed people stand very close to others. Most likely cause?
+**21. [Day 2 · Confidence vs NMS threshold]** Each parcel on a conveyor gets two or three overlapping boxes. A colleague raises the confidence threshold from 0.25 to 0.6 to fix it. What is the likely result?
 
-- A. The confidence threshold has been set too low
-- B. NMS deletes boxes that overlap a close neighbour ✔
+- A. Copies vanish, because NMS uses the confidence too
+- B. Copies often stay, and some real parcels are lost ✔
+- C. Copies vanish and every real parcel is still kept
+- D. More copies appear, since fewer boxes are compared
+- *Answer B — Duplicate boxes usually score high too, so the confidence threshold barely touches them, while weak real parcels drop out. Copies are NMS's job.*
+
+**22. [Day 2 · NMS in crowds]** A people counter at a busy queue reports too few people. The missed people stand very close to others. Most likely cause?
+
+- A. NMS deletes boxes that overlap a close neighbour ✔
+- B. The confidence threshold has been set too low
 - C. The boxes are stored in xywh instead of xyxy
 - D. The video frame rate is too high for the model
-- *Answer B — Close neighbours have high-IoU boxes, so NMS treats one as a duplicate. Soft-NMS or NMS-free detectors help.*
+- *Answer A — Close neighbours have high-IoU boxes, so NMS treats one as a duplicate. Soft-NMS or NMS-free detectors help.*
 
-**24. [Day 2 · YOLO grid]** Ten small birds have their centres inside one cell of YOLOv1's 7 × 7 grid. YOLOv1 finds at most two of them. Why?
-
-- A. NMS always keeps two boxes per image
-- B. The birds are too far from the centre
-- C. YOLOv1 has no class for birds at all
-- D. Each grid cell predicts only two boxes ✔
-- *Answer D — The cell holding an object's centre is responsible for it, and each cell predicts only 2 boxes.*
-
-**25. [Day 2 · DETR]** During DETR training, two object queries both predict a box on the same car. What does training do?
+**23. [Day 2 · DETR]** During DETR training, two object queries both predict a box on the same car. What does training do?
 
 - A. Keeps both and removes one later with a final NMS step
-- B. Averages the two boxes into one box for the car instead
-- C. Matches one query to the car; the other learns "no object" ✔
+- B. Matches one query to the car; the other learns "no object" ✔
+- C. Averages the two boxes into one box for the car instead
 - D. Counts both as correct because each one has a high IoU
-- *Answer C — One-to-one matching lets only one query claim each object, so the model learns not to produce duplicates.*
+- *Answer B — One-to-one matching lets only one query claim each object, so the model learns not to produce duplicates.*
 
-**26. [Day 2 · TP, FP, FN]** 3 real cats. Boxes: two on cat 1 (IoU 0.8 and 0.7), one on cat 2 (IoU 0.6), one on an empty wall. Threshold 0.5. Count them.
+**24. [Day 2 · TP, FP, FN]** 3 real cats. Boxes: two on cat 1 (IoU 0.8 and 0.7), one on cat 2 (IoU 0.6), one on an empty wall. Threshold 0.5. Count them.
 
-- A. TP 2, FP 2, FN 1 ✔
-- B. TP 3, FP 1, FN 0
-- C. TP 2, FP 1, FN 1
-- D. TP 3, FP 1, FN 1
-- *Answer A — Cat 1 and cat 2 are hits. The second box on cat 1 is a duplicate FP, the wall is an FP, and cat 3 is a miss.*
+- A. TP 3, FP 1, FN 0
+- B. TP 2, FP 1, FN 1
+- C. TP 3, FP 1, FN 1
+- D. TP 2, FP 2, FN 1 ✔
+- *Answer D — Cat 1 and cat 2 are hits. The second box on cat 1 is a duplicate FP, the wall is an FP, and cat 3 is a miss.*
 
-**27. [Day 2 · AP by hand]** 3 real objects. 4 predictions sorted by confidence: TP, FP, TP, FP. Using interpolated precision, what is the AP?
+**25. [Day 2 · Choosing the threshold]** A smoke detector on forest cameras sends 200 false alarms a day, and the operators now ignore every alert. What change helps, and what does it cost?
 
-- A. ≈ 0.67
-- B. ≈ 0.56 ✔
+- A. Lower the confidence threshold; there will be fewer alerts
+- B. Raise the confidence threshold; nothing is lost in recall
+- C. Raise the confidence threshold; some real fires get missed ✔
+- D. Lower the NMS IoU threshold; real fires are never missed
+- *Answer C — A higher threshold cuts false alarms (precision up) but drops some weak real fires (recall down). Alerts nobody reads are worth nothing, so the trade is worth it here.*
+
+**26. [Day 2 · AP by hand]** 3 real objects. 4 predictions sorted by confidence: TP, FP, TP, FP. Using interpolated precision, what is the AP?
+
+- A. ≈ 0.56 ✔
+- B. ≈ 0.67
 - C. ≈ 0.44
 - D. ≈ 0.75
-- *Answer B — Recall 0 → 0.33 at precision 1.0, 0.33 → 0.67 at 0.67, never reaches 1.0. AP = 0.33 × 1 + 0.33 × 0.67 ≈ 0.56.*
+- *Answer A — Recall 0 → 0.33 at precision 1.0, 0.33 → 0.67 at 0.67, never reaches 1.0. AP = 0.33 × 1 + 0.33 × 0.67 ≈ 0.56.*
 
-**28. [Day 2 · mAP@0.5 vs mAP@0.5:0.95]** Vendor A reports mAP@0.5 = 0.70. Vendor B reports mAP@0.5:0.95 = 0.48. Which detector is better?
+**27. [Day 2 · mAP@0.5 vs mAP@0.5:0.95]** Vendor A reports mAP@0.5 = 0.70. Vendor B reports mAP@0.5:0.95 = 0.48. Which detector is better?
 
 - A. Vendor A, because 0.70 is clearly the higher number
-- B. Vendor B, because a lower mAP always means fewer errors
-- C. Vendor A, because mAP@0.5 is the official COCO metric
-- D. You cannot tell: the two numbers use different rules ✔
-- *Answer D — mAP@0.5:0.95 demands tighter boxes and is always lower. Compare models only under the same definition.*
+- B. You cannot tell: the two numbers use different rules ✔
+- C. Vendor B, because a lower mAP always means fewer errors
+- D. Vendor A, because mAP@0.5 is the official COCO metric
+- *Answer B — mAP@0.5:0.95 demands tighter boxes and is always lower. Compare models only under the same definition.*
+
+**28. [Day 2 · U-Net skips]** To save memory, a teammate removes the skip from the highest-resolution level of a U-Net and keeps the deeper skips. What gets worse first?
+
+- A. Which class each large region belongs to
+- B. Training, since deep layers lose gradients
+- C. Nothing, because the bottleneck holds it all
+- D. Thin edges and fine detail in the mask ✔
+- *Answer D — The highest-resolution skip carries the finest "where" detail. The deep path still knows "what", so classes stay right but edges blur.*
 
 **29. [Day 2 · Segmentation metrics]** Cracks cover 4% of each wall image. Model A: pixel accuracy 96%, Dice 0.10. Model B: pixel accuracy 93%, Dice 0.70. Which is better?
 
@@ -622,7 +622,7 @@ Counts how often the correct option is strictly the longest of the four. Rule: a
 |---|---|---|---|
 | Pre-test | 6 / 20 | 30% | ✅ |
 | Post-test | 2 / 20 | 10% | ✅ |
-| Theory exam | 8 / 30 | 27% | ✅ |
+| Theory exam | 7 / 30 | 23% | ✅ |
 
 Option-length rule: every option is within ±20 % of the mean length of its item; items whose options
 average under 8 characters (numbers, short formulas such as `(480, 640, 3)` or `0.60`) are exempt.

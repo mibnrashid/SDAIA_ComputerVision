@@ -534,12 +534,12 @@ var TESTS = {
    "day": 1
   },
   {
-   "q": "VGG uses two stacked 3 × 3 conv layers instead of one 5 × 5 layer. What does it gain?",
+   "q": "A teammate replaces two stacked 3 × 3 conv layers (with a ReLU between them) by one 5 × 5 layer. What changes?",
    "options": [
-    "A wider 9 × 9 view with the same number of weights",
-    "The same 5 × 5 view, fewer weights, one more ReLU",
-    "The same view, but no need for any pooling layers",
-    "Fewer layers in total, so training is much faster"
+    "A smaller view, since one 5 × 5 sees less than two 3 × 3",
+    "Same 5 × 5 view, more weights, one ReLU fewer",
+    "Nothing: the two versions compute exactly the same thing",
+    "Same 5 × 5 view, fewer weights, one ReLU fewer"
    ],
    "topic": "Stacked small kernels",
    "day": 1
@@ -602,9 +602,9 @@ var TESTS = {
   {
    "q": "You have 400 labelled chest X-rays and an ImageNet-pretrained ResNet. Which strategy fits best?",
    "options": [
+    "Freeze the whole backbone and train only a new head",
+    "Fine-tune every layer with a small learning rate",
     "Train the whole network from random weights instead",
-    "Freeze every layer, including the new class head",
-    "Fine-tune all layers with a very large learning rate",
     "Freeze most layers and fine-tune only the last blocks"
    ],
    "topic": "Freeze or fine-tune",
@@ -624,53 +624,31 @@ var TESTS = {
   {
    "q": "A model colours every sheep pixel red. Sheep that touch come out as one red blob. Why can you not count them?",
    "options": [
-    "The model needs a higher confidence threshold set",
+    "The masks are too coarse to show gaps between sheep",
     "Semantic masks give a class, not separate objects",
-    "Red masks must be saved as PNG to keep the edges",
-    "Counting sheep needs keypoints, not any masks"
+    "NMS merged the touching sheep masks into one mask",
+    "Counting needs boxes; masks can never count things"
    ],
    "topic": "Semantic vs instance",
    "day": 2
   },
   {
-   "q": "A YOLO label reads 0.5 0.5 0.2 0.4 (cx, cy, w, h, normalised) on a 1000 × 500 image. What is the box in pixel xyxy?",
-   "options": [
-    "(400, 150, 600, 350)",
-    "(500, 250, 700, 450)",
-    "(400, 100, 600, 400)",
-    "(500, 250, 200, 200)"
-   ],
-   "topic": "Box formats",
-   "day": 2
-  },
-  {
    "q": "Two 10 × 10 boxes are identical except that box B is shifted 5 pixels to the right. What is their IoU?",
    "options": [
+    "0.33",
     "0.50",
     "0.25",
-    "0.33",
     "0.67"
    ],
    "topic": "IoU",
    "day": 2
   },
   {
-   "q": "Fast R-CNN runs its CNN only once, yet still takes about 2 seconds per image. What did Faster R-CNN change?",
-   "options": [
-    "It runs a separate CNN on every proposed region",
-    "It removes RoI pooling and classifies the pixels",
-    "It slides a window over the image at many sizes",
-    "The network learns to propose the regions itself"
-   ],
-   "topic": "Two-stage story",
-   "day": 2
-  },
-  {
    "q": "A detector finds people near the camera but misses people far away, about 20 pixels tall. Which change targets this?",
    "options": [
     "Lower the NMS IoU threshold from 0.5 to 0.3",
-    "Add a Feature Pyramid Network to the backbone",
     "Raise the confidence threshold from 0.3 to 0.7",
+    "Add a Feature Pyramid Network to the backbone",
     "Convert every box from xyxy into cxcywh format"
    ],
    "topic": "Scale: FPN",
@@ -679,19 +657,30 @@ var TESTS = {
   {
    "q": "Scores: A 0.9, B 0.8, C 0.7. IoU(A,B) = 0.6, IoU(B,C) = 0.6, IoU(A,C) = 0.3. NMS threshold 0.5. Which boxes are kept?",
    "options": [
-    "A and C",
     "A only",
     "A and B",
-    "A, B and C"
+    "A, B and C",
+    "A and C"
    ],
    "topic": "NMS by hand",
    "day": 2
   },
   {
+   "q": "Each parcel on a conveyor gets two or three overlapping boxes. A colleague raises the confidence threshold from 0.25 to 0.6 to fix it. What is the likely result?",
+   "options": [
+    "Copies vanish, because NMS uses the confidence too",
+    "Copies often stay, and some real parcels are lost",
+    "Copies vanish and every real parcel is still kept",
+    "More copies appear, since fewer boxes are compared"
+   ],
+   "topic": "Confidence vs NMS threshold",
+   "day": 2
+  },
+  {
    "q": "A people counter at a busy queue reports too few people. The missed people stand very close to others. Most likely cause?",
    "options": [
-    "The confidence threshold has been set too low",
     "NMS deletes boxes that overlap a close neighbour",
+    "The confidence threshold has been set too low",
     "The boxes are stored in xywh instead of xyxy",
     "The video frame rate is too high for the model"
    ],
@@ -699,22 +688,11 @@ var TESTS = {
    "day": 2
   },
   {
-   "q": "Ten small birds have their centres inside one cell of YOLOv1's 7 × 7 grid. YOLOv1 finds at most two of them. Why?",
-   "options": [
-    "NMS always keeps two boxes per image",
-    "The birds are too far from the centre",
-    "YOLOv1 has no class for birds at all",
-    "Each grid cell predicts only two boxes"
-   ],
-   "topic": "YOLO grid",
-   "day": 2
-  },
-  {
    "q": "During DETR training, two object queries both predict a box on the same car. What does training do?",
    "options": [
     "Keeps both and removes one later with a final NMS step",
-    "Averages the two boxes into one box for the car instead",
     "Matches one query to the car; the other learns \"no object\"",
+    "Averages the two boxes into one box for the car instead",
     "Counts both as correct because each one has a high IoU"
    ],
    "topic": "DETR",
@@ -723,19 +701,30 @@ var TESTS = {
   {
    "q": "3 real cats. Boxes: two on cat 1 (IoU 0.8 and 0.7), one on cat 2 (IoU 0.6), one on an empty wall. Threshold 0.5. Count them.",
    "options": [
-    "TP 2, FP 2, FN 1",
     "TP 3, FP 1, FN 0",
     "TP 2, FP 1, FN 1",
-    "TP 3, FP 1, FN 1"
+    "TP 3, FP 1, FN 1",
+    "TP 2, FP 2, FN 1"
    ],
    "topic": "TP, FP, FN",
    "day": 2
   },
   {
+   "q": "A smoke detector on forest cameras sends 200 false alarms a day, and the operators now ignore every alert. What change helps, and what does it cost?",
+   "options": [
+    "Lower the confidence threshold; there will be fewer alerts",
+    "Raise the confidence threshold; nothing is lost in recall",
+    "Raise the confidence threshold; some real fires get missed",
+    "Lower the NMS IoU threshold; real fires are never missed"
+   ],
+   "topic": "Choosing the threshold",
+   "day": 2
+  },
+  {
    "q": "3 real objects. 4 predictions sorted by confidence: TP, FP, TP, FP. Using interpolated precision, what is the AP?",
    "options": [
-    "≈ 0.67",
     "≈ 0.56",
+    "≈ 0.67",
     "≈ 0.44",
     "≈ 0.75"
    ],
@@ -746,11 +735,22 @@ var TESTS = {
    "q": "Vendor A reports mAP@0.5 = 0.70. Vendor B reports mAP@0.5:0.95 = 0.48. Which detector is better?",
    "options": [
     "Vendor A, because 0.70 is clearly the higher number",
+    "You cannot tell: the two numbers use different rules",
     "Vendor B, because a lower mAP always means fewer errors",
-    "Vendor A, because mAP@0.5 is the official COCO metric",
-    "You cannot tell: the two numbers use different rules"
+    "Vendor A, because mAP@0.5 is the official COCO metric"
    ],
    "topic": "mAP@0.5 vs mAP@0.5:0.95",
+   "day": 2
+  },
+  {
+   "q": "To save memory, a teammate removes the skip from the highest-resolution level of a U-Net and keeps the deeper skips. What gets worse first?",
+   "options": [
+    "Which class each large region belongs to",
+    "Training, since deep layers lose gradients",
+    "Nothing, because the bottleneck holds it all",
+    "Thin edges and fine detail in the mask"
+   ],
+   "topic": "U-Net skips",
    "day": 2
   },
   {
